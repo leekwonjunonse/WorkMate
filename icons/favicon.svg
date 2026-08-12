@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- 배경 -->
+  <rect x="0" y="0" width="32" height="32" rx="7" fill="#0F2A4A"/>
+
+  <!-- 칸반보드 컬럼 3개 -->
+  <!-- To Do -->
+  <rect x="5" y="7" width="6" height="18" rx="1.5" fill="#1E4270"/>
+  <rect x="6.2" y="9" width="3.6" height="2.4" rx="0.8" fill="#5B8DEF"/>
+  <rect x="6.2" y="12.4" width="3.6" height="2.4" rx="0.8" fill="#3A6BB8"/>
+
+  <!-- In Progress -->
+  <rect x="13" y="7" width="6" height="18" rx="1.5" fill="#1E4270"/>
+  <rect x="14.2" y="9" width="3.6" height="2.4" rx="0.8" fill="#F5A623"/>
+  <rect x="14.2" y="12.4" width="3.6" height="2.4" rx="0.8" fill="#3A6BB8"/>
+  <rect x="14.2" y="15.8" width="3.6" height="2.4" rx="0.8" fill="#3A6BB8"/>
+
+  <!-- Done -->
+  <rect x="21" y="7" width="6" height="18" rx="1.5" fill="#1E4270"/>
+  <path d="M22.6 15.8 L24.1 17.3 L26.6 14.5" stroke="#4CD964" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="22.2" y="19" width="3.6" height="2.4" rx="0.8" fill="#3A6BB8"/>
+</svg>

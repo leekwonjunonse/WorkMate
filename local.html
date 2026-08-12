@@ -1,0 +1,240 @@
+<!--
+  WorkMate Board — 로컬(서버 없이) 모드 진입점
+  Created by: Lee Kwon Jun
+
+  2026-08-10: 서버 버전/로컬 버전을 별도 메인페이지로 분리 - 이 파일(local.html)은
+  "서버 없이(로컬) 모드" 전용 진입점이고, 서버 버전은 server.html이다. 두 파일은
+  FIXED_APP_MODE 값 한 줄과 이 상단 주석만 다르고 나머지(스크립트/스타일 로딩
+  순서)는 완전히 동일하다 - 한쪽을 고치면 다른 쪽도 그대로 반영해야 한다(빌드
+  도구가 없는 정적 앱이라 수동 동기화). 예전에는 이 파일 하나가 최초 진입 시
+  "사용 방식 선택" 화면을 보여주고 그 결과를 localStorage(APP_MODE_KEY)에 저장해
+  같은 페이지 안에서 분기했지만, 그러면 북마크/PWA 설치가 모드별로 구분되지
+  않는 문제가 있어 파일 자체를 분리했다(js/04m-local-mode-screens.js,
+  js/04-storage.js initData() 참고).
+
+  ⚠️ 이 파일은 예전엔 index.html이었다가 2026-08-10에 local.html로 이름이
+  바뀌었다(server.html과 이름을 대칭으로 맞추기 위함). 더 이상 "index.html"이라는
+  기본 문서 이름이 아니므로, 정적 서버 루트(예: http://127.0.0.1:5500/)로 접속해도
+  자동으로 열리지 않는다 - 반드시 .../local.html 또는 .../server.html처럼 파일명을
+  직접 붙여서 접속해야 한다(SETUP.md D단계 참고).
+
+  내부 데이터 키/파일명 등에는 이전 이름("billing-board"/"WorkBoard"/"Work-Mate")이
+  하위 호환을 위해 여전히 남아있다(js/00-config.js의 APP_NAME 주석 참고) - 화면에
+  보이는 이름은 전부 "WorkMate Board"다(2026-08-05부터 공식 명칭 - 아래 <title>도
+  포함해서, 화면에 보이는 앱 이름을 바꿀 일이 생기면 js/00-config.js의 APP_NAME과
+  이 <title> 태그, 단 두 곳만 고치면 된다 - 다른 곳에 새로 리터럴로 박아넣지 말 것).
+
+  이 파일은 기능별로 분리된 css/*.css, js/*.js 파일들을 정해진 순서대로 불러옵니다.
+  각 파일이 하는 역할은 파일 상단 주석과 아래 스크립트 순서에 달린 주석을 참고하세요.
+
+  ⚠️ 로딩 순서 규칙
+  1) css/*.css 는 숫자 접두사 순서(01→12)대로 불러와야 색상 우선순위(cascade)가 원본과 동일합니다.
+  2) js/*.js 도 반드시 숫자 접두사 순서(00→30)대로 불러와야 합니다.
+     (모듈 시스템을 쓰지 않고, 여러 <script> 가 같은 전역 스코프를 공유하는 방식이라
+      상태값/유틸 함수가 먼저 정의된 뒤에 그것을 사용하는 렌더/이벤트 파일이 로드되어야 합니다.)
+  3) js/30-main.js 는 반드시 마지막에 위치해야 합니다. (initData() 호출부)
+  4) js/31-command-palette.js 는 예외적으로 30-main.js보다 뒤에 로드됩니다.
+     initData()를 호출하지 않고 전역 단축키(Ctrl/Cmd+K) 리스너만 등록해두는
+     파일이라, 다른 파일들과 달리 로드 순서가 기능에 영향을 주지 않습니다.
+
+  🔒 최초 마스터 비밀번호 등록(needsInitialPasswordSetup, js/04b-crypto-lock.js
+  renderPasswordRegistrationHtml())은 이 브라우저에 암호화가 한 번도 설정된 적이
+  없을 때 initData()가 #board-app 안에 강제로 그려주는 화면이라 이 파일에는
+  별도 마크업이 없다 - 등록 완료 시 enableEncryption()+persistSessionKey()가
+  이어서 호출되어 로그인 화면 없이 곧바로 보드로 넘어간다.
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="author" content="Lee Kwon Jun">
+  <title>WorkMate Board (로컬)</title>
+
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+
+  <!-- PWA: 설치 가능 앱 메타데이터 - Design Ref: pwa-offline-support §5, §11 -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#3346d3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WorkMate 로컬">
+  <script>
+    // 이 페이지가 어느 버전인지 - js/04-storage.js initData()가 이 값을
+    // 그대로 appMode로 채택한다("서버 없이" 모드 선택 화면 없이 파일 자체로
+    // 고정, 위 상단 주석 참고). server.html에서는 'server'로만 다르다.
+    const FIXED_APP_MODE = 'local';
+  </script>
+  <script>
+    // beforeinstallprompt는 다른 스크립트가 로드되기도 전에 일찍 발생할 수
+    // 있어, 번호 순서 로딩 체계(js/00→36)를 기다리지 않고 head 최상단에서
+    // 즉시 리스너를 건다 - 이 파일의 유일한 인라인 스크립트 예외
+    // (Design Ref: pwa-offline-support §7 "설치 프롬프트 캡처 위치").
+    // isAppOffline도 같은 이유로 여기서 조기 선언한다 - safeStorage.set/delete
+    // (js/04-storage.js)가 오프라인 중 실제 업무 데이터 저장을 막을 때
+    // 참조하는데, 그 호출 시점이 initData()의 여러 await 이후라 늦게
+    // 선언해도 타이밍상 문제는 없지만, online/offline 리스너까지 한 곳에
+    // 모아두는 편이 더 명확하다.
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (typeof dataReady !== 'undefined' && dataReady) render();
+    });
+
+    let isAppOffline = !navigator.onLine;
+    window.addEventListener('offline', () => {
+      isAppOffline = true;
+      if (typeof dataReady !== 'undefined' && dataReady) render();
+    });
+    window.addEventListener('online', () => {
+      isAppOffline = false;
+      if (typeof dataReady !== 'undefined' && dataReady) render();
+    });
+  </script>
+  <script>
+    // ── PWA "이미 설치됨" 감지 (2026-08-10) ──────────────────────────────
+    // 브라우저는 이미 설치된 PWA를 스크립트로 강제 실행/전환해주는 API를
+    // 제공하지 않는다(의도된 보안/UX 제한) - 그래서 09-render-core.js의
+    // pwaSwitchBanner는 자동 전환 대신 "어디서 열면 되는지" 안내만 한다.
+    // 이 브라우저에서 실제로 설치를 완료했던 적이 있는지(appinstalled 때 남겨둔
+    // 로컬 저장 플래그)로 판단한다. (참고: navigator.getInstalledRelatedApps()도
+    // 검토했으나, 이 앱은 팀원마다 서로 다른 사설 서버 주소로 배포되어
+    // manifest의 related_applications에 필요한 절대 URL을 고정할 수 없어
+    // 제외했다 - PC마다 주소가 달라 항상 불일치로 실패했을 것.)
+    // local.html/server.html은 서로 다른 manifest(id/start_url)로 별개의 PWA로
+    // 설치되므로, 플래그도 FIXED_APP_MODE별로 따로 저장해야 서로 안 섞인다.
+    // 2026-08-10 안정화: localStorage.getItem/setItem은 사생활 보호 모드나
+    // 저장공간 정책에 따라 드물게 예외를 던질 수 있어(그러면 이 인라인
+    // 스크립트 전체가 중단되어 beforeinstallprompt 리스너 등록까지 실패할
+    // 위험이 있음) try/catch로 감싸 실패해도 조용히 "설치 안 됨"으로 취급한다.
+    // appinstalled 리스너도 기존 beforeinstallprompt 초기화 로직과 합쳐서
+    // 같은 이벤트에 render()가 두 번 걸리지 않게 했다.
+    const PWA_INSTALLED_FLAG_KEY = 'wb_pwa_installed_' + FIXED_APP_MODE;
+    let isRunningStandalone = false;
+    let pwaInstalledDetected = false;
+    try {
+      isRunningStandalone = (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
+        || window.navigator.standalone === true; // iOS Safari 전용 플래그
+      pwaInstalledDetected = !isRunningStandalone && localStorage.getItem(PWA_INSTALLED_FLAG_KEY) === '1';
+    } catch (e) { /* 조용히 폴백 - 배너를 못 띄울 뿐 앱 동작에는 영향 없음 */ }
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      pwaInstalledDetected = true;
+      try { localStorage.setItem(PWA_INSTALLED_FLAG_KEY, '1'); } catch (e) {}
+      if (typeof dataReady !== 'undefined' && dataReady) render();
+    });
+  </script>
+
+  <!-- Pretendard 웹폰트: 정돈되고 전문적인 한글 UI 타이포그래피
+       (2026-08-11: 외부 서버/API 연동 없이도 개인정보 유출 이슈에서 자유로운
+       설계 원칙에 따라 jsDelivr CDN → vendor/ 자체 호스팅으로 전환. 6개 라이브러리
+       전부 동일 - docs/security-review-for-security-team.md §4.3 참고) -->
+  <link rel="stylesheet" href="vendor/pretendard/pretendard.css">
+  <!-- Chart.js 라이브러리 추가 -->
+  <script src="vendor/chartjs/chart.umd.js"></script>
+  <!-- FullCalendar 라이브러리 추가 -->
+  <script src="vendor/fullcalendar/index.global.min.js"></script>
+  <!-- JSZip: PPT 보고서(js/32-pptx-template.js)가 .pptx 파일을 zip으로 열고/다시 저장하는 데 사용 -->
+  <script src="vendor/jszip/jszip.min.js"></script>
+  <!-- QR 코드 생성(kazuhikoarase/qrcode-generator, MIT): 업무 QR 공유(js/19b-modal-qr-share.js)가 사용 -->
+  <script src="vendor/qrcode-generator/qrcode.js"></script>
+  <!-- Google Identity Services: 관리 도구 > 캘린더 연동의 Google OAuth 로그인에 사용 (js/34-modal-gcal-sync.js) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- 🎨 기능별로 분리된 CSS (01→12 순서 고정) -->
+  <link rel="stylesheet" href="css/01-variables.css">
+  <link rel="stylesheet" href="css/02-base.css">
+  <link rel="stylesheet" href="css/03-header.css">
+  <link rel="stylesheet" href="css/04-dashboard.css">
+  <link rel="stylesheet" href="css/05-tabs-toolbar.css">
+  <link rel="stylesheet" href="css/06-buttons.css">
+  <link rel="stylesheet" href="css/07-board-cards.css">
+  <link rel="stylesheet" href="css/08-tables.css">
+  <link rel="stylesheet" href="css/09-calendar.css">
+  <link rel="stylesheet" href="css/10-modals.css">
+  <link rel="stylesheet" href="css/11-misc-components.css">
+  <link rel="stylesheet" href="css/12-responsive.css">
+  <link rel="stylesheet" href="css/13-dark-mode.css">
+</head>
+<body>
+
+<div id="board-app">
+  <div class="loading-msg" id="loading-msg">불러오는 중...</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- 완료 도장(.completion-stamp-badge, css/11-misc-components.css)에 실제 잉크
+     도장처럼 가장자리가 살짝 번지고 거친 질감을 입히기 위한 SVG 필터. 화면에는
+     그려지지 않고(width/height 0) filter: url(#stamp-roughen)로만 참조된다. -->
+<svg width="0" height="0" style="position:absolute;">
+  <filter id="stamp-roughen">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<!-- ⚙️ 기능별로 분리된 JavaScript (00→30 순서 고정, 마지막 30-main.js 필수) -->
+<script src="js/00-config.js"></script>          <!-- 전역 상수 -->
+<script src="js/01-state.js"></script>           <!-- 전역 상태 변수 -->
+<script src="js/02-default-data.js"></script>    <!-- 팀별로 교체 가능한 기본 데이터 -->
+<script src="js/02b-default-ppt-samples.js"></script> <!-- PPT 보고서 템플릿 샘플(최초 1회 시딩) -->
+<script src="js/03-utils.js"></script>           <!-- 순수 유틸 함수 -->
+<script src="js/04-storage.js"></script>         <!-- 저장/불러오기, 로컬 파일 동기화, 자동 백업 -->
+<script src="js/04b-crypto-lock.js"></script>    <!-- 마스터 비밀번호 암호화 잠금 -->
+<script src="js/04c-account-crypto.js"></script> <!-- 계정/동기화용 DEK-KEK 키 위임 암호화(backlog 1·2번) -->
+<script src="js/04d-account-api.js"></script>    <!-- 백엔드(server/) API 클라이언트 -->
+<script src="js/04e-account-screens.js"></script> <!-- 로그인/가입/비번찾기 화면 + tasks 동기화 -->
+<script src="js/04f-sync-requests.js"></script>  <!-- 사내고객(requests) 동기화 -->
+<script src="js/04g-sync-claims.js"></script>    <!-- 사외고객(claims) 동기화 -->
+<script src="js/04h-sync-adhoc.js"></script>     <!-- 수시업무(adhoc_tasks) 동기화 -->
+<script src="js/04i-sync-schedule.js"></script>  <!-- 정기업무(monthly_tasks) 동기화 -->
+<script src="js/04j-sync-settings.js"></script>  <!-- 업무유형/화면설정/완료이력(user_settings, completion_log) 동기화 -->
+<script src="js/04k-migrate-legacy-lock.js"></script>  <!-- 예전 로컬 전용 잠금 데이터 -> 계정 체계 마이그레이션 -->
+<script src="js/04l-local-mode-storage.js"></script>  <!-- "서버 없이(모드 B)" 지정폴더 저장(File System Access API) + 로컬 인증 계산 -->
+<script src="js/04m-local-mode-screens.js"></script>  <!-- "서버 없이(모드 B)" 모드선택/폴더선택/로그인/복구 화면 -->
+<script src="js/05-modal-base.js"></script>      <!-- 모달 공용 헬퍼 -->
+<script src="js/06-domain-logic.js"></script>    <!-- 마감/통계 계산 로직 -->
+<script src="js/07-chart.js"></script>           <!-- 완료 현황 도넛 차트 -->
+<script src="js/08-calendar.js"></script>        <!-- 캘린더/ICS 내보내기 -->
+<script src="js/09-render-core.js"></script>     <!-- 메인 render() -->
+<script src="js/10-render-toolbars.js"></script> <!-- 탭별 툴바 -->
+<script src="js/11-render-board.js"></script>    <!-- 보드 탭 콘텐츠 -->
+<script src="js/12-render-tables.js"></script>   <!-- 정기업무/영업요청/고객요청 테이블 -->
+<script src="js/13-events-header.js"></script>   <!-- 헤더/로고 이벤트 -->
+<script src="js/14-events-common.js"></script>   <!-- 탭 공통 이벤트 -->
+<script src="js/15-events-board.js"></script>    <!-- 보드 탭 이벤트(D&D 포함) -->
+<script src="js/16-events-schedule.js"></script> <!-- 정기업무 탭 이벤트 -->
+<script src="js/17-events-requests.js"></script> <!-- 영업요청 탭 이벤트 -->
+<script src="js/18-events-claims.js"></script>   <!-- 고객요청 탭 이벤트 -->
+<script src="js/18b-events-adhoc.js"></script>  <!-- 수시업무 탭 이벤트 -->
+<script src="js/19-modal-task.js"></script>      <!-- 업무 추가/수정 모달 -->
+<script src="js/19b-modal-qr-share.js"></script> <!-- 업무 QR 공유 모달 -->
+<script src="js/20-modal-schedule.js"></script>  <!-- 정기업무 추가/수정 모달 -->
+<script src="js/21-modal-request.js"></script>   <!-- 영업요청 추가/수정 모달 -->
+<script src="js/22-modal-claim.js"></script>     <!-- 고객요청 추가/수정 모달 -->
+<script src="js/23-modal-types.js"></script>     <!-- 업무유형 관리 모달 -->
+<script src="js/24-modal-trend.js"></script>     <!-- 월별 처리 추이 모달 -->
+<script src="js/25-modal-schedule-history.js"></script> <!-- 정기업무 이력 모달 -->
+<script src="js/26-modal-autobackup.js"></script>       <!-- 자동 백업 복원 모달 -->
+<script src="js/26b-modal-reset-data.js"></script>     <!-- 배포용 데이터 초기화 모달 -->
+<script src="js/26c-modal-report.js"></script>        <!-- 📊 주간/월간 업무 보고서 자동 생성 모달 -->
+<script src="js/26d-modal-archive.js"></script>       <!-- 🗄 보관함(완료 7일 경과 업무 검색/조회) 모달 -->
+<script src="js/26e-modal-full-reset.js"></script>    <!-- 🧨 전체 초기화(Work Board 카드·API 키·저장 프롬프트 포함) 모달 -->
+<script src="js/26f-modal-phrases.js"></script>       <!-- 💬 문구 학습 관리 모달 -->
+<script src="js/27-io-export-import.js"></script>       <!-- JSON/CSV 내보내기·가져오기 -->
+<script src="js/27b-pii-guard.js"></script>      <!-- 개인정보(주민번호·카드번호 등) 탐지/마스킹 - AI 요약 전송 직전 사용 -->
+<script src="js/27c-backup-encryption.js"></script>   <!-- 🔒 암호화 백업(.json.enc/.csv.enc) 내보내기·가져오기 -->
+<script src="js/28-ai-summary.js"></script>      <!-- Gemini AI 요약 (모달 안 "AI 요약" 버튼) -->
+<script src="js/29-email-attach.js"></script>   <!-- "📎 파일 첨부" - .eml/.msg 메일 파일 읽어서 AI 요약에 반영 -->
+<script src="js/30-main.js"></script>            <!-- 진입점 (initData 호출) - 반드시 마지막 -->
+<script src="js/31-command-palette.js"></script> <!-- 전역 커맨드 팔레트(Ctrl/Cmd+K) -->
+<script src="js/32-pptx-template.js"></script>   <!-- PPT 보고서 - PPTX 템플릿 저장(종류별)/토큰 추출/치환 엔진 -->
+<script src="js/33-modal-ppt-report.js"></script> <!-- PPT 보고서 생성 모달(주간/월간 통합) -->
+<script src="js/34-modal-gcal-sync.js"></script> <!-- 캘린더 연동(Google OAuth 자동 / ICS 수동) 모달 -->
+<script src="js/35-modal-schedule-excel.js"></script> <!-- 정기업무 엑셀 양식/일괄 업로드/내역 다운로드 -->
+<script src="js/35b-phrase-autocomplete.js"></script> <!-- 문구 학습 자동완성(앱 전체 텍스트 입력창) -->
+<script src="js/36-pwa.js"></script>             <!-- PWA: Service Worker 등록 + 설치 완료 감지 -->
+</body>
+</html>

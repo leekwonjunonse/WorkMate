@@ -1,0 +1,193 @@
+/* ==========================================================
+ * 13-dark-mode.css
+ * 다크모드 색상 보정 - css/01-variables.css의 body.dark-mode 블록이
+ * --bg/--panel/--text 등 CSS 변수를 재정의하면 대부분의 화면은 자동으로
+ * 다크모드가 적용되지만, 그 변수를 안 쓰고 색을 직접 하드코딩해둔 지점
+ * (배지/태그/호버 배경 등, 대부분 기존 코드에 이미 있던 관행)은 그대로
+ * 남아 밝은 배경으로 튀어보인다. 아래 선택자는 전부 실제 css/02~11
+ * 파일에서 확인한 것만 옮겨적었다(추측으로 지어낸 클래스 없음). 이
+ * 파일이 로딩 순서상 가장 마지막(01→13)이라 같은 특이도(specificity)
+ * 에서 자연스럽게 원본을 덮어쓴다.
+ *
+ * 의도적으로 안 건드린 것: .toast/[data-tooltip]/.lock-screen(마스터
+ * 비밀번호 화면) - 전부 원래부터 어두운 배경 + 흰 글자로 만들어진
+ * 컴포넌트라 앱 테마와 무관하게 항상 같은 모습이 맞다. 채도 있는
+ * 배경(btn-primary/btn-req/btn-claim/배지 active 등) 위의 흰 글자도
+ * 배경 자체가 밝기와 무관하게 진한 색을 유지하므로 그대로 둔다.
+ * ========================================================== */
+
+  /* ── CSS 변수 폴백값 재정의: var(--bg-alt, #f7f8fa)처럼 --bg-alt가
+     따로 정의돼 있지 않아 항상 밝은 폴백만 쓰던 지점(css/10-modals.css
+     .checklist-item, .ppt-specialization-badge.is-default)을 이 변수
+     하나만 정의해서 한 번에 보정한다. */
+  body.dark-mode {
+    --bg-alt: #262a3a;
+  }
+
+  /* ── 옅은 회색/보라 계열 호버·배경 채우기 (여러 파일에서 같은 용도로
+     반복 사용되던 것들을 어두운 배경 하나로 통일 보정) ── */
+  body.dark-mode .ai-title-btn:hover,
+  body.dark-mode .mail-badge:hover,
+  body.dark-mode .ics-import-progress,
+  body.dark-mode .type-manage-item,
+  body.dark-mode .report-period-toggle,
+  body.dark-mode .ppt-preset-item:hover,
+  body.dark-mode .ppt-section-card,
+  body.dark-mode .sched-upload-dropzone,
+  body.dark-mode .card-select-wrap:active,
+  body.dark-mode .history-table th,
+  body.dark-mode .autobackup-item,
+  body.dark-mode .board-col.drag-over,
+  body.dark-mode .tag,
+  body.dark-mode .card-notes-summary,
+  body.dark-mode .dday-chip.dday-upcoming,
+  body.dark-mode .dday-chip.dday-none,
+  body.dark-mode .move-btn,
+  body.dark-mode .move-btn:disabled:hover,
+  body.dark-mode .schedule-table th, body.dark-mode .request-table th,
+  body.dark-mode .schedule-table tbody tr:nth-child(even), body.dark-mode .request-table tbody tr:nth-child(even),
+  body.dark-mode .add-row-btn:disabled,
+  body.dark-mode .edit-row-btn,
+  body.dark-mode .edit-row-btn:hover,
+  body.dark-mode .add-row-btn:hover,
+  body.dark-mode .btn-secondary:hover,
+  body.dark-mode .view-mode-toggle,
+  body.dark-mode .sched-excel-btn-group,
+  body.dark-mode .cal-view-toggle,
+  body.dark-mode .cal-view-btn.active,
+  body.dark-mode .toolbar-dropdown-close:hover,
+  body.dark-mode .tool-row:hover, body.dark-mode .tool-row:focus-visible,
+  body.dark-mode .tool-row-toggle:hover,
+  body.dark-mode .edit-input,
+  body.dark-mode .btn-icon:hover,
+  body.dark-mode .report-period-btn.active,
+  body.dark-mode .report-output,
+  body.dark-mode .ppt-field-feedback-input {
+    background: #262a3a;
+  }
+  body.dark-mode .tag { color: var(--text-muted); }
+  body.dark-mode .tag.priority-낮음 { background: #262a3a; color: var(--text-faint); }
+  body.dark-mode .dday-chip.dday-upcoming { color: var(--text-muted); }
+  body.dark-mode .dday-chip.dday-none { color: var(--text-faint); }
+  body.dark-mode .move-btn:disabled:hover { color: var(--text); }
+
+  /* 방금 갱신된 값 반짝임 애니메이션(js/33-modal-ppt-report.js가
+     .flash-update 클래스를 잠깐 붙였다 뗌) - 밝은 크림색 플래시(#fff8dc)를
+     어두운 버전으로. */
+  body.dark-mode .flash-update {
+    animation-name: ppt-flash-update-bg-dark;
+  }
+  @keyframes ppt-flash-update-bg-dark {
+    0% { background: #4a4020; }
+    100% { background: #262a3a; }
+  }
+
+  /* ── 옅은 보라/파랑 테두리(AI/특수 안내 박스 공용) ── */
+  body.dark-mode .gcal-sync-setup-notice,
+  body.dark-mode .ai-summary-result,
+  body.dark-mode .ai-summary-section-body,
+  body.dark-mode .ai-summary-bullets,
+  body.dark-mode .ppt-exec-summary-card,
+  body.dark-mode .bulk-action-bar,
+  body.dark-mode .add-row-btn {
+    border-color: #3d4570;
+  }
+  body.dark-mode .ppt-guide-btn:hover {
+    border-color: #3d4570;
+  }
+
+  /* ── 색이 있는 배지/태그(밝은 배경 + 진한 글자) → 같은 색상 계열의
+     다크모드 변수(--soon/--done/--claim/--adhoc/--overdue)로 치환 ── */
+  /* 주황(경고/우선순위 보통/체크리스트/외부고객/기한임박) */
+  body.dark-mode .tag.priority-보통,
+  body.dark-mode .tag.checklist-tag,
+  body.dark-mode .tag.customer-type-tag.external {
+    background: var(--soon-bg);
+    color: var(--soon);
+  }
+  body.dark-mode .dday-chip.dday-tomorrow,
+  body.dark-mode .file-attach-pii-confirm,
+  body.dark-mode .ppt-period-warning,
+  body.dark-mode .ppt-stale-notice,
+  body.dark-mode .ppt-evidence-chip.is-low,
+  body.dark-mode .ppt-evidence-conf-medium {
+    color: var(--soon);
+  }
+  body.dark-mode .link-ai-status-blocked {
+    background: var(--soon-bg);
+    border-color: var(--soon);
+    color: var(--soon);
+  }
+
+  /* 초록(성공/전문화 배지/담당자 태그) */
+  body.dark-mode .ppt-specialization-badge.is-specialized,
+  body.dark-mode .tag.assignee-tag {
+    background: var(--done-bg);
+    color: var(--done);
+  }
+  body.dark-mode .file-attach-status {
+    background: var(--done-bg);
+    border-color: var(--done);
+  }
+  body.dark-mode .ppt-evidence-conf-high {
+    color: var(--done);
+  }
+
+  /* 파랑(고객명 태그) */
+  body.dark-mode .tag.customer-name-tag {
+    background: var(--claim-bg);
+    color: var(--claim);
+  }
+  body.dark-mode .day-badge {
+    color: var(--claim);
+  }
+
+  /* 청록(링크 태그) */
+  body.dark-mode .tag.link-tag {
+    background: var(--adhoc-bg);
+    color: var(--adhoc);
+  }
+
+  /* 빨강(삭제/에러) */
+  body.dark-mode .card-delete-btn:hover {
+    background: var(--overdue-bg);
+  }
+  body.dark-mode .del-row-btn {
+    border-color: var(--overdue);
+  }
+  body.dark-mode .del-row-btn:hover {
+    background: var(--overdue-bg);
+  }
+  body.dark-mode .file-attach-status.file-attach-error {
+    border-color: var(--overdue);
+  }
+  body.dark-mode .ppt-evidence-conf-low {
+    color: var(--overdue);
+  }
+
+  /* ── 대시보드 상단 경고 배너(.alert-banner, --overdue-bg가 이미
+     다크로 바뀌어 있으므로 위에 얹힌 글자색만 밝게 재조정) ── */
+  body.dark-mode .alert-note {
+    color: #e0a8a0;
+  }
+  body.dark-mode .alert-close-btn {
+    color: #c98f8a;
+  }
+
+  /* ── 스크롤바(웹킷) - 밝은 회색 thumb가 어두운 배경에서 과하게 튐 ── */
+  body.dark-mode #board-app ::-webkit-scrollbar-thumb,
+  body.dark-mode .modal-box::-webkit-scrollbar-thumb,
+  body.dark-mode .modal-overlay::-webkit-scrollbar-thumb,
+  body.dark-mode .board-column-cards::-webkit-scrollbar-thumb {
+    background: #3a3f52;
+  }
+  body.dark-mode #board-app ::-webkit-scrollbar-thumb:hover,
+  body.dark-mode .modal-box::-webkit-scrollbar-thumb:hover,
+  body.dark-mode .modal-overlay::-webkit-scrollbar-thumb:hover,
+  body.dark-mode .board-column-cards::-webkit-scrollbar-thumb:hover {
+    background: #4a5068;
+  }
+  body.dark-mode .modal-box, body.dark-mode .modal-overlay,
+  body.dark-mode .board-column-cards {
+    scrollbar-color: #3a3f52 transparent;
+  }

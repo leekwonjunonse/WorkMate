@@ -1,0 +1,17 @@
+{
+  "name": "WorkMate Board — 로컬 모드",
+  "short_name": "WorkMate 로컬",
+  "description": "빌링팀 업무 관리 보드 (서버 없이·로컬 모드)",
+  "lang": "ko",
+  "id": "./local.html",
+  "start_url": "./local.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3346d3",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

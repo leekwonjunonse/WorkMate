@@ -1,0 +1,1175 @@
+/* ==========================================================
+ * 10-modals.css
+ * 공통 모달(팝업) 레이아웃 및 폼 요소
+ * ========================================================== */
+
+  /* modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,17,28,0.5);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+    overflow-y: auto;
+    /* .modal-box가 자체적으로 내부 스크롤을 갖게 됐으니(아래), 평소엔 여기까지
+       스크롤할 일이 거의 없다. 다만 아주 낮은 화면 높이 등 예외 상황을 대비한
+       안전망으로 유지하고, 혹시 여기서 스크롤이 끝까지 닿아도 뒤쪽 워크보드
+       화면으로 스크롤이 전이(scroll chaining)되지 않도록 막아둔다. */
+    overscroll-behavior: contain;
+    animation: modal-fade 0.15s ease;
+  }
+
+  @keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modal-pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .modal-box {
+    background: var(--panel);
+    border-radius: 16px;
+    padding: 24px 26px;
+    width: 100%;
+    max-width: 480px;
+    /* 모달 하나(헤더/본문/버튼 전부 포함)를 화면 높이의 최대 85%까지만 차지하게
+       제한하고, 그 안에서 자체적으로 세로 스크롤한다. 내용이 길어도 모달
+       카드는 항상 뷰포트 안에 온전히 들어오고, 마우스 휠을 굴리면 이 안에서만
+       스크롤되며 overscroll-behavior 덕분에 바닥/천장에 닿아도 뒤쪽 배경
+       (워크보드) 화면으로 스크롤이 새어나가지 않는다. 배경 자체도
+       05-modal-base.js에서 모달이 열려 있는 동안 document.body 스크롤을 통째로
+       잠가서 이중으로 막는다. */
+    max-height: 85vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: auto 0;
+    box-shadow: var(--shadow-lg);
+    animation: modal-pop 0.18s cubic-bezier(.2,.7,.3,1.1);
+  }
+
+  /* 모달은 #board-app 밖(document.body)에 직접 붙기 때문에 02-base.css의
+     #board-app 스코프 커스텀 스크롤바가 적용되지 않고, 그동안 브라우저 기본
+     (두꺼운) 스크롤바가 그대로 노출되고 있었다. 앱 나머지 부분과 톤을
+     맞추기 위해 동일한 얇은 스크롤바 스타일을 모달에도 적용한다. 내용이
+     max-height(85vh)를 넘길 때만 자동으로 나타나는 동작 자체는 이미
+     overflow-y: auto로 되어 있으므로 그대로 유지된다. */
+  .modal-box::-webkit-scrollbar,
+  .modal-overlay::-webkit-scrollbar { width: 8px; height: 8px; }
+  .modal-box::-webkit-scrollbar-track,
+  .modal-overlay::-webkit-scrollbar-track { background: transparent; }
+  .modal-box::-webkit-scrollbar-thumb,
+  .modal-overlay::-webkit-scrollbar-thumb { background: #ccd0da; border-radius: 8px; }
+  .modal-box::-webkit-scrollbar-thumb:hover,
+  .modal-overlay::-webkit-scrollbar-thumb:hover { background: #b1b6c4; }
+  .modal-box, .modal-overlay { scrollbar-width: thin; scrollbar-color: #ccd0da transparent; }
+
+  .modal-hint { font-size: 13px; color: var(--text-muted); margin: -4px 0 14px; line-height: 1.5; }
+
+  /* AI 백그라운드 보완 진행 중 표시(29-email-attach.js
+     enhanceCardWithAiSummaryIfAvailable) - 업무명 칸 아래에 조용히 나타났다가
+     응답이 오면(성공/실패 무관) 사라진다. */
+  .ai-loading-indicator {
+    display: block; font-size: 12.5px; color: var(--primary); margin-top: 4px;
+    animation: ai-loading-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes ai-loading-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-loading-indicator { animation: none; }
+  }
+
+  /* 체크리스트 위젯(19-modal-task.js checklistWidgetHtml) - 업무추가/수정
+     모달 공용. 항목 수가 가변적이라 .modal-box의 기존 85vh 자체 스크롤에
+     그대로 맡긴다(고정 필드처럼 높이를 미리 맞춰둘 필요 없음). */
+  .checklist-add-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .checklist-add-row input { flex: 1; }
+  .checklist-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .checklist-item {
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; background: var(--bg-alt, #f7f8fa); border-radius: 8px;
+  }
+  .checklist-item-label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+  .checklist-item-label span { flex: 1; width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 13px; }
+  .checklist-item-label input[type="checkbox"] { flex-shrink: 0; order: 0; }
+  .checklist-done { text-decoration: line-through; color: var(--text-muted); }
+  .checklist-remove-btn {
+    background: none; border: none; color: var(--text-muted); font-size: 16px; line-height: 1;
+    cursor: pointer; padding: 2px 6px; border-radius: 6px; flex-shrink: 0;
+  }
+  .checklist-remove-btn:hover { background: var(--overdue-bg); color: var(--overdue); }
+  .checklist-empty { list-style: none; color: var(--text-muted); font-size: 13px; padding: 4px 2px; }
+
+  /* QR 공유 모달(19b-modal-qr-share.js) - QR을 화면 중앙에 크게, 여러 장일 때는
+     그 아래 "1/3" 진행 표시만 조용히 붙인다. */
+  .qr-share-box { max-width: 360px; text-align: center; }
+  .qr-share-canvas-wrap {
+    display: flex; justify-content: center; padding: 8px;
+    background: #ffffff; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .qr-share-canvas-wrap canvas { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+  .qr-share-frame-indicator { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+
+  .modal-header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: grab;
+    user-select: none;
+    /* .modal-box가 헤더/본문/버튼을 통째로 하나의 스크롤 영역으로 감싸고
+       있어서(위 .modal-box 주석 참고), 내용이 길어지면 창 높이에 따라
+       하단 취소/저장 버튼까지 스크롤 안으로 밀려 잘려 보이는 문제가 있었다.
+       헤더를 스크롤 컨테이너(.modal-box) 안에서 sticky로 상단에 고정시켜
+       스크롤 중에도 항상 보이게 한다. 음수 margin으로 modal-box의 좌우/상단
+       padding(24px 26px) 영역까지 헤더 배경을 확장하고, 그만큼을 다시
+       padding으로 채워 넣어 시각적으로는 원래와 똑같아 보이면서 배경 뒤로
+       내용이 비치지 않게 한다. */
+    position: sticky;
+    top: -24px;
+    z-index: 3;
+    margin: -24px -26px 18px -26px;
+    padding: 24px 26px 14px 26px;
+    background: var(--panel);
+    border-radius: 16px 16px 0 0;
+  }
+
+  /* 드래그 중인 모달: 손 모양 커서 유지 + 옮기는 동안은 애니메이션/트랜지션이
+     끼어들어 뚝뚝 끊기지 않도록 잠깐 꺼줌 */
+  .modal-box.modal-dragging { animation: none !important; transition: none !important; }
+  .modal-box.modal-dragging .modal-header-row { cursor: grabbing; }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-title-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--primary-bg);
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  /* 모달 우상단 X 닫기 버튼. 취소 버튼까지 시선을 내리지 않아도 바로 빠져나갈 수 있게. */
+  .modal-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-faint);
+    font-size: 13px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .modal-close-btn:hover { background: rgba(20,23,40,0.07); color: var(--text); }
+
+  .field-group { margin-bottom: 14px; }
+
+  .field-row {
+    display: flex;
+    gap: 10px;
+  }
+  /* min-width:0 이 없으면 flex 아이템(특히 <input type="date">)이 내용 크기 밑으로
+     줄어들지 못해서, 접수일/처리일/마감일 3칸이 모달 폭(420px)을 넘겨버리고
+     가로 스크롤이 생기던 버그. 이걸 고치면서 4개 모달의 실제 크기가 통일됨. */
+  .field-row .field-group { flex: 1; min-width: 0; }
+
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  /* 체크박스/라디오는 제외 - 이 규칙이 후손 선택자라 .checklist-item-label
+     안(체크리스트 항목의 <label> 안에 있는 checkbox)처럼 깊이 중첩된 checkbox
+     에도 그대로 적용되면서, flex-basis:auto인 checkbox가 width:100%를 그대로
+     flex-basis로 물려받아 행 전체를 checkbox가 차지하고 옆의 텍스트(span,
+     flex:1 1 0%)는 폭 0으로 밀려나 글자가 한 줄에 한 글자씩 세로로 쌓여
+     보이는 버그가 있었다(2026-08-08 발견). */
+  .field-group select, .field-group input:not([type="checkbox"]):not([type="radio"]), .field-group textarea {
+    width: 100%;
+  }
+
+  /* "업무 형태" 선택 - 드롭다운 대신 버튼을 눌러 바로 고르는 방식이 더 직관적이라
+     세그먼트형 토글 버튼으로 구성. 클릭한 버튼만 진하게 채워져서 지금 뭘 고른
+     상태인지 한눈에 보임. */
+  .form-type-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .form-type-btn {
+    flex: 1;
+    min-width: 90px;
+    padding: 9px 10px;
+    background: var(--panel);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+  }
+  .form-type-btn:hover { border-color: var(--primary); background: var(--primary-bg); }
+  .form-type-btn:active { transform: scale(0.97); }
+  .form-type-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px -1px rgba(51,70,211,0.4);
+  }
+  .form-type-btn.active:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+  /* 등록된 원본(사내고객/사외고객/수시업무)과 다른 형태로는 바꿀 수 없는
+     카드 수정 시, 고를 수 없는 나머지 버튼을 흐리게 표시해 선택 불가능함을
+     알린다. */
+  .form-type-btn:disabled {
+    opacity: 0.45;
+    color: var(--text-faint);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .form-type-btn:disabled:hover { border-color: var(--border-strong); background: var(--panel); }
+
+  .field-label-note {
+    text-transform: none;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--text-faint);
+  }
+
+  /* ── 2026-08-07 업무추가 모달 재설계 ────────────────────────────────
+     Design Ref: SPEC_workcard_modal_redesign.md */
+  .field-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .field-label-row .field-label { margin-bottom: 0; }
+  .field-required { color: var(--overdue); }
+
+  .ai-title-btn {
+    border: none;
+    background: var(--primary-bg);
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ai-title-btn:hover { background: #e0e3fb; }
+
+  /* 접수일 "오늘" 원클릭 채우기 - 마감일 퀵칩(.due-chip)과 짝을 맞추되,
+     접수일은 범위 선택이 아니라 단일 값이라 칩 여러 개 대신 버튼 하나로 충분.
+     라벨 옆(.field-label-row)에 둬서 입력칸까지 시선이 내려가지 않아도 바로
+     누를 수 있게 한다. */
+  .today-fill-btn {
+    border: 1.5px solid var(--border-strong);
+    background: var(--panel);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .today-fill-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+  .today-fill-btn:active { transform: scale(0.96); }
+
+  /* 마감일 퀵칩 - 처리일 입력칸을 없앤 자리에, 매번 날짜 피커를 열지 않고도
+     업무 형태별 추천 기한을 한 번의 클릭으로 고를 수 있게 한다. */
+  .due-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .due-chip {
+    border: 1.5px solid var(--border-strong);
+    background: var(--panel);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .due-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .due-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .due-chip-row + input[type="date"] { margin-top: 6px; }
+
+  /* 체크리스트·관련 링크·파일 - 카드 생성 시점보다 진행 중 채워나가는 게
+     더 자연스러운 선택 항목이라 접힌 아코디언으로 묶어 초기 화면을 가볍게 함. */
+  .field-accordion {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .field-accordion-summary {
+    padding: 11px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    list-style: none;
+    user-select: none;
+    background: var(--col-bg);
+  }
+  .field-accordion-summary::-webkit-details-marker { display: none; }
+  .field-accordion-icon {
+    transition: transform 0.15s ease;
+    font-size: 10px;
+    color: var(--text-faint);
+  }
+  .field-accordion[open] .field-accordion-icon { transform: rotate(180deg); }
+  .field-accordion-hint {
+    font-size: 11px;
+    color: var(--text-faint);
+    font-weight: 500;
+    margin-left: auto;
+  }
+  .field-accordion-body {
+    padding: 14px 14px 2px;
+    border-top: 1px solid var(--border);
+  }
+  .field-accordion-body .field-group:last-child { margin-bottom: 12px; }
+
+
+  /* 메일 배지 - 클릭하면 원본 메일을 연다(29-email-attach.js openMailDeepLink) */
+  .mail-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    background: var(--primary-bg);
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    cursor: pointer;
+    user-select: none;
+    max-width: 100%;
+  }
+  .mail-badge:hover { background: #e0e3fb; }
+  .mail-badge-icon { flex-shrink: 0; }
+  .mail-badge-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── 캘린더 연동 모달(js/34-modal-gcal-sync.js) ─────────────────────── */
+  .gcal-sync-modal-box { max-width: 480px; }
+  .gcal-sync-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .gcal-sync-tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    padding: 8px 4px;
+    margin-bottom: -1px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .gcal-sync-tab-btn:hover { color: var(--text); }
+  .gcal-sync-tab-btn.active { color: var(--primary); font-weight: 700; border-bottom-color: var(--primary); }
+
+  .gcal-sync-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px; }
+
+  .gcal-sync-setup-notice {
+    background: var(--primary-bg);
+    border: 1px solid #c6cbf5;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .gcal-sync-setup-title { font-weight: 700; margin-bottom: 8px; }
+  .gcal-sync-setup-notice ol { margin: 0 0 12px 18px; padding: 0; line-height: 1.7; }
+  .gcal-sync-setup-notice input[type="text"] { width: 100%; margin-bottom: 8px; }
+
+  .gcal-account-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    padding: 8px 0;
+  }
+  .gcal-connected-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--done-bg);
+    color: var(--done);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .gcal-sync-toggle-row { padding: 6px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 4px 0 12px; }
+  .gcal-account-actions { display: flex; gap: 8px; }
+  .gcal-disconnect-btn { color: var(--overdue); }
+
+  .gcal-manual-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ics-import-progress {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+
+  /* ── 커맨드 팔레트 (31-command-palette.js, Ctrl/Cmd+K) ───────────────── */
+  .command-palette-box {
+    max-width: 560px;
+    padding: 14px;
+    animation: modal-pop 0.14s cubic-bezier(.2,.7,.3,1.1);
+  }
+
+  .cp-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .cp-input-icon { font-size: 15px; flex-shrink: 0; opacity: 0.7; }
+  .cp-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 4px 0;
+  }
+  .cp-input::placeholder { color: var(--text-faint); font-weight: 500; }
+
+  .cp-results {
+    max-height: 55vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cp-empty {
+    padding: 24px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-faint);
+  }
+
+  .cp-result-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: transparent;
+    text-align: left;
+    transition: background-color 0.1s ease;
+  }
+  .cp-result-item:hover, .cp-result-item.active { background: var(--primary-bg); }
+  .cp-result-icon { font-size: 16px; flex-shrink: 0; }
+  .cp-result-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+  }
+  .cp-result-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cp-result-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 업무명/접수일 같은 "메타 정보" 입력칸들과, 실제 본문(메모/요청내용/민원내용)
+     사이를 은은한 구분선으로 나눠서 어디부터가 핵심 내용인지 시선이 바로 가도록 함 */
+  .field-group.notes-section {
+    margin-top: 6px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .checkbox-row input { width: auto; }
+
+  /* 기본 3줄 정도만 보이도록: 13px 폰트 * line-height 1.5 ≈ 19.5px/줄,
+     3줄 = 58.5px + 상하 패딩(14px) ≈ 72px. (예전엔 210px/10줄로 시작 화면에
+     빈 공간이 너무 커 보였음 - 실제 내용에 맞춰 늘어나는 건 auto-resize가 담당) */
+  textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+  .modal-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    /* 헤더와 같은 이유(위 .modal-header-row 주석 참고) - 취소/저장 같은 하단
+       액션 버튼이 스크롤에 딸려 잘려 보이지 않도록 modal-box 하단에 sticky로
+       고정한다. */
+    position: sticky;
+    bottom: -24px;
+    z-index: 3;
+    margin: 20px -26px -24px -26px;
+    padding: 16px 26px 24px 26px;
+    background: var(--panel);
+    border-radius: 0 0 16px 16px;
+  }
+
+  .modal-actions-right { display: flex; gap: 8px; }
+
+  /* "업무추가" 모달(js/19-modal-task.js openNewItemModal) - 업무 형태(사내고객/
+     사외고객/수시업무/정기업무/Work Board)에 따라 보이는 필드 그룹이 달라서,
+     내용 높이가 형태마다 757~829px로 제각각이었다. 그 결과 화면 높이에 따라
+     일부 형태만 .modal-box의 max-height(85vh)를 넘겨 세로 스크롤이 생기고,
+     업무 형태 버튼을 바꿀 때마다 모달 크기가 들쭉날쭉 변하는 문제가 있었다
+     (2026-08-06 사용자 리포트). min-height를 가장 큰 형태(사내고객/사외고객/
+     수시업무, 실측 829px + 여유 5px) 기준으로 고정해 5가지 형태 모두 동일한
+     크기로 보이게 하고, 내용이 더 짧은 형태(정기업무/Work Board)는 아래
+     modal-actions를 margin-top:auto로 바닥에 붙여서 빈 공간이 중간이 아니라
+     하단에 자연스럽게 오게 한다.
+     실측값(1000x1200 뷰포트 기준, 2026-08-06 담당자 필드 추가 후 재측정):
+     board·영업요청·고객요청·개인업무 882px / 정기업무 834px(담당자 필드가
+     이 형태에서만 숨김이라 그만큼 더 짧음). */
+  .new-item-modal-box {
+    display: flex;
+    flex-direction: column;
+    /* 고정 882px이면 화면이 낮을 때(대략 1038px 미만 뷰포트 - 흔한 노트북
+       해상도 대부분 포함) .modal-box의 max-height(85vh)를 항상 이겨버린다
+       (CSS 스펙상 min-height와 max-height가 충돌하면 min-height가 우선).
+       그러면 모달 박스가 뷰포트보다 커져서 .modal-box 자체 스크롤이 아니라
+       바깥 .modal-overlay 스크롤에 의존하게 되고, 아래 flex-shrink:0과
+       맞물려 스크롤 영역이 두 겹으로 나뉘는 문제가 있었다(2026-08-07 사용자
+       리포트). min(882px, 85vh)로 바꿔 이 최소값이 .modal-box의
+       max-height(85vh) 천장을 절대 넘지 않게 하면, 큰 화면에서는 기존과
+       동일하게 882px로 5가지 형태 크기가 통일되고, 낮은 화면에서는 85vh 안에
+       그대로 들어가 .modal-box 하나의 스크롤 영역으로 항상 처리된다. */
+    min-height: min(882px, 85vh);
+  }
+  /* 위 min-height가 .modal-box의 max-height(85vh)를 넘지 않아도, 이 박스
+     자신이 동시에 flex 컨테이너 + overflow-y:auto 스크롤 컨테이너라서 기본
+     flex-shrink:1 때문에 아코디언(체크리스트·링크·파일)을 펼쳐 내용이 박스
+     높이를 넘으면 스크롤 대신 자식 요소들이 그 높이에 맞게 찌그러들어(내용이
+     아예 안 보이거나 잘림) 버렸다. 직계 자식을 축소 불가로 고정해 내용 실제
+     크기를 지키게 하면, 그만큼 넘치는 부분은 overflow-y:auto가 정상적으로
+     스크롤 처리한다. */
+  .new-item-modal-box > * {
+    flex-shrink: 0;
+  }
+  .new-item-modal-box .modal-actions {
+    margin-top: auto;
+  }
+
+  .danger-text { color: var(--overdue); background: transparent; border: 1px solid var(--overdue); }
+  .danger-text:hover { background: var(--overdue-bg); }
+
+  .loading-msg {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .type-manage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+
+  .type-manage-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+
+  /* "📂 파일 선택" + "🤖 AI 요약" 버튼을 한 줄에 나란히(양 끝 정렬) 배치 */
+  .link-tools-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  /* Gemini "AI 요약" 결과 표시 영역 (textarea 바로 아래) */
+  .ai-summarize-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .ai-summary-result {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--primary-bg);
+    border: 1px solid #c6cbf5;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  /* AI 요약 결과 팝업 - 핵심 요약 / 링크 요약 / 첨부파일 요약을 각각 구분된
+     섹션으로 보여준다(구조화된 JSON 출력을 그대로 시각화). */
+  .ai-summary-section {
+    margin-top: 12px;
+  }
+  .ai-summary-section:first-of-type {
+    margin-top: 0;
+  }
+  .ai-summary-section-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .ai-summary-section-body {
+    padding: 10px 12px;
+    background: var(--primary-bg);
+    border: 1px solid #c6cbf5;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .ai-summary-section-body.ai-summary-empty {
+    color: var(--text-faint);
+  }
+  .ai-summary-bullets {
+    margin: 0;
+    padding: 10px 12px 10px 26px;
+    background: var(--primary-bg);
+    border: 1px solid #c6cbf5;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .ai-summary-bullets li {
+    margin-bottom: 4px;
+  }
+  .ai-summary-bullets li:last-child {
+    margin-bottom: 0;
+  }
+
+  /* "📎 파일 첨부" (관련 링크 옆 - .eml/.msg 메일 파일을 읽어 AI 요약에 반영) */
+  .file-attach-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .file-attach-status {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #f0fdf4;
+    border: 1px solid #bbf0cf;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  /* 이미지 첨부 시 "개인정보 없음" 확인 체크박스 - 정규식으로 스캔 불가능한
+     이미지에 한해, 사용자가 직접 확인해야만 AI 요약 전송에 포함시키기 위함 */
+  .file-attach-pii-confirm {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #b45309;
+    cursor: pointer;
+  }
+  .file-attach-pii-confirm input[type="checkbox"] {
+    accent-color: #b45309;
+  }
+  /* 파일 용량/수정일 + "더블클릭하면 열립니다" 안내 - 실제 폴더 경로 대신 표시 */
+  .file-attach-meta {
+    flex-basis: 100%;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .file-attach-status.file-attach-error {
+    background: var(--overdue-bg);
+    border-color: #fecaca;
+    color: var(--overdue);
+  }
+  .file-attach-remove {
+    background: none;
+    border: none;
+    color: var(--overdue);
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+    padding: 0;
+  }
+  /* "관련 링크" 입력칸 바로 아래 실시간 안내 배지 (js/28-ai-summary.js
+     updateLinkAiStatusBadge). 로컬 경로/로그인 필요 링크처럼 AI가 못 읽는
+     값이면 경고 톤으로, 공개 웹페이지처럼 실제로 읽는 값이면 확인 톤으로. */
+  .link-ai-status {
+    margin-top: 6px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .link-ai-status-blocked {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #b45309;
+  }
+  .link-ai-status-ok {
+    background: var(--done-bg);
+    border: 1px solid var(--done);
+    color: var(--done);
+  }
+
+  /* 관련 링크 필드그룹에 파일을 끌고 온 순간, 여기 놓으면 된다는 걸 시각적으로 표시 */
+  .field-group.file-drop-hover {
+    outline: 2px dashed var(--primary);
+    outline-offset: 4px;
+    border-radius: 8px;
+    background: var(--primary-bg);
+  }
+
+  /* ── 📊 주간/월간 업무 보고서 텍스트(js/26c-modal-report.js generateReportText) -
+     PPT 보고서 생성 모달(js/33-modal-ppt-report.js)에서 보고서 종류·기간 토글에도
+     같은 클래스를 재사용한다. 캘린더
+     탭의 뷰 전환 세그먼트 컨트롤(.cal-view-toggle, 05-tabs-toolbar.css)과 같은
+     시각 언어를 재사용해 앱 전체 톤을 유지한다(기존엔 낱개 버튼 + 초록색 active로
+     앱의 다른 곳과 어울리지 않았음 - 선택 상태는 어디서나 브랜드 컬러를 쓴다). ─── */
+  .report-period-toggle {
+    display: inline-flex;
+    background: #eef0f4;
+    border-radius: 9px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .report-period-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .report-period-btn:hover { color: var(--text); }
+  .report-period-btn.active {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: 0 1px 4px rgba(20,23,40,0.14);
+  }
+  .report-output {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    resize: vertical;
+  }
+
+  /* ── PPT 보고서 모달 카드형 레이아웃 ──────────────────────────────
+     각 단계를 옅은 surface 배경의 카드로 분리해 정보 위계를 명확히 하고,
+     기존 앱 컬러 토큰(--primary/--border/--text 등)을 그대로 써서 이 모달만
+     동떨어진 색으로 보이지 않게 한다(디자인 시스템 일관성). */
+  .ppt-report-modal-box { max-width: 640px; }
+  .ppt-section-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .ppt-section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .ppt-section-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .ppt-template-header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .ppt-section-desc { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-top: 2px; }
+
+  .ppt-token-badge {
+    display: inline-block;
+    background: var(--primary-bg);
+    color: var(--primary-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin: 2px 4px 0 0;
+  }
+
+  /* "💡 작성 가이드 & 부서별 예시" - 예전 관리 도구 메뉴의 hover 툴팁을 항상
+     보이는 텍스트로 바꾼 것과 같은 이유로(2026-08-04), 여기서도 hover가 아니라
+     클릭으로 열고 닫는 팝오버로 만들어 내용을 안정적으로 읽을 수 있게 한다.
+     부서별 예시 7종이 들어가 세로로 길어질 수 있어 내부 스크롤을 둔다. */
+  .ppt-guide-popover { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; }
+  /* 작성 가이드에서 [적용하기]로 고른 프롬프트 슬롯의 이름을 버튼 옆에 계속
+     보여준다 - 어떤 프롬프트가 현재 적용돼있는지 "작성 가이드" 라벨만으로는
+     알 수 없었던 문제 보완. */
+  .ppt-applied-slot-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--primary-bg);
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  /* isPersonaSpecialized() 판정 표시(2026-08-07) - 어떤 슬롯을 썼는지와
+     무관하게, 지금 페르소나 텍스트 자체가 완료/진행/계획 등을 충분히
+     짚고 있는지만 본다. 실제 생성 결과에는 영향 없는 UI 힌트다. */
+  .ppt-specialization-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; padding: 4px 9px;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .ppt-specialization-badge.is-specialized { background: #e6f6ec; color: #1a7d3f; }
+  .ppt-specialization-badge.is-default { background: var(--bg-alt, #f0f1f5); color: var(--text-muted); }
+  .ppt-guide-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--primary-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 20px;
+  }
+  .ppt-guide-btn:hover { background: var(--primary-bg); border-color: #c6cbf5; }
+  .ppt-guide-popover-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 320px;
+    max-height: 360px;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px -8px rgba(20,23,40,0.25);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    z-index: 20;
+    text-align: left;
+  }
+  .ppt-guide-popover-panel.hidden { display: none; }
+  .ppt-guide-popover-panel ul { margin: 6px 0 0 16px; padding: 0; }
+  .ppt-guide-section-title { font-size: 11.5px; font-weight: 700; color: var(--text); }
+
+  .ppt-preset-list { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .ppt-preset-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .ppt-preset-item:hover { background: #f6f7fb; }
+  .ppt-preset-name { font-size: 12px; color: var(--text); font-weight: 500; }
+  .ppt-preset-apply-btn {
+    flex-shrink: 0;
+    background: var(--primary-bg);
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 20px;
+  }
+  .ppt-preset-apply-btn:hover { background: var(--primary); color: #fff; }
+
+  /* "⭐ 나만의 프롬프트" - .ppt-preset-item과 같은 카드(padding/border-radius/hover)를
+     쓰되, 항목마다 [적용하기]/[수정]/[삭제] 3개 버튼 + 수정일이 추가로 들어가서
+     한 줄에 다 안 들어가므로(팝오버 폭 320px) 이름/날짜 줄과 버튼 줄을 세로로
+     나눈다(.ppt-preset-item의 좌우 flex 대신 상하 2행 구성). */
+  .ppt-myprompt-item { flex-direction: column; align-items: stretch; gap: 6px; }
+  .ppt-myprompt-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ppt-myprompt-date { font-size: 10.5px; color: var(--text-muted); flex-shrink: 0; }
+  .ppt-myprompt-actions { display: flex; gap: 4px; justify-content: flex-end; }
+  /* 버튼 자체 모양은 기존 요소를 그대로 재사용(신규 버튼 스타일을 새로 만들지
+     않음): 적용하기는 .ppt-preset-apply-btn과, 수정/삭제는 테이블 행 액션 버튼인
+     .edit-row-btn/.del-row-btn(css/08-tables.css)과 동일한 규칙을 공유한다. */
+  .ppt-myprompt-apply-btn { flex-shrink: 0; background: var(--primary-bg); color: var(--primary-dark); font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 20px; }
+  .ppt-myprompt-apply-btn:hover { background: var(--primary); color: #fff; }
+  .ppt-myprompt-actions .edit-row-btn,
+  .ppt-myprompt-actions .del-row-btn { font-size: 11px; padding: 4px 9px; }
+
+  .ppt-generate-cta { text-align: center; padding: 6px 0 16px; }
+  .btn-ai-structure {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 30px;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px -4px rgba(51,70,211,0.45);
+  }
+  .btn-ai-structure:hover { box-shadow: 0 8px 20px -4px rgba(51,70,211,0.55); transform: translateY(-1px); }
+  .btn-ai-structure:active { transform: translateY(0) scale(0.98); }
+  .btn-ai-structure:disabled { opacity: 0.5; box-shadow: none; transform: none; }
+
+  .btn-download-large { padding: 10px 22px; font-size: 14px; font-weight: 700; }
+
+  /* AI 보고서 구조화 실행 버튼의 진행 중 스피너 (33-modal-ppt-report.js) */
+  .ppt-btn-spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: ppt-btn-spin 0.7s linear infinite;
+    vertical-align: -2px;
+    margin-right: 6px;
+  }
+  @keyframes ppt-btn-spin { to { transform: rotate(360deg); } }
+
+  /* report-actual-plan-period(2026-08-04) - 실적구간/계획구간 카드. 두 구간을
+     혼동하지 않도록 좌측 보더 색으로 구분한다: 실적=--done(완료 계열 초록),
+     계획=--primary(기존 강조색) - 새 색을 만들지 않고 기존 토큰 재사용. */
+  .ppt-period-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+  }
+  .ppt-period-actual { border-left-color: var(--done); }
+  .ppt-period-plan { border-left-color: var(--primary); }
+  .ppt-period-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .ppt-period-badge-actual { color: var(--done); }
+  .ppt-period-badge-plan { color: var(--primary-dark); }
+  .ppt-period-summary { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+  .ppt-period-warning {
+    background: var(--soon-bg);
+    color: #9a6407;
+    border: 1px solid var(--soon);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  /* 활동 로그를 고친 뒤 아직 재구조화하지 않아 미리보기가 최신이 아닐 때(Dirty-check) */
+  .ppt-stale-notice {
+    background: var(--soon-bg);
+    color: #9a6407;
+    border: 1px solid var(--soon);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  /* ── SPEC_workmate_ai_report_v2.md §7 근거 카드/신뢰도/종합요약 이식(2026-08-07) ── */
+  .ppt-exec-summary-card {
+    background: var(--primary-bg);
+    border: 1px solid #c6cbf5;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .ppt-exec-summary-title { font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+  .ppt-exec-summary-body { color: var(--text); white-space: pre-wrap; }
+
+  .ppt-field-wrap { margin-bottom: 4px; }
+
+  /* usedCardIds -> 카드 제목 역매핑 칩. hover 시에만 카드 목록을 보여줘서
+     평소엔 한 줄로 조용히 존재한다(evidence-tooltip). */
+  .ppt-evidence-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    cursor: default;
+  }
+  .ppt-evidence-chip.is-low { color: #9a6407; font-weight: 600; }
+  .ppt-evidence-conf { font-weight: 700; }
+  .ppt-evidence-conf-high { color: #1a7d3f; }
+  .ppt-evidence-conf-medium { color: #9a6407; }
+  .ppt-evidence-conf-low { color: #c0392b; }
+  .ppt-evidence-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    background: #222;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .ppt-evidence-chip:hover .ppt-evidence-tooltip { display: block; }
+
+  /* confidence: low인 필드는 textarea 테두리를 경고색으로 눈에 띄게 한다 */
+  .ppt-token-input.is-low-confidence { border-color: var(--soon); box-shadow: 0 0 0 1px var(--soon) inset; }
+
+  .ppt-field-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .ppt-field-feedback-input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text);
+    background: #fff;
+  }
+  .ppt-field-regen-btn { flex-shrink: 0; white-space: nowrap; }
+
+  /* 필드 재생성 직후 잠깐 강조해서 "바뀌었다"는 걸 눈에 띄게 한다 */
+  .flash-update { animation: ppt-flash-update-bg 0.8s ease; }
+  @keyframes ppt-flash-update-bg {
+    0% { background: #fff8dc; }
+    100% { background: #fff; }
+  }
+
+  /* ── 정기업무 엑셀 일괄 업로드 모달 (35-modal-schedule-excel.js) ────────── */
+  .sched-upload-modal-box { max-width: 720px; }
+
+  .sched-upload-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    padding: 26px 16px;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: #f8fafc;
+    margin-bottom: 16px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .sched-upload-dropzone.drag-hover {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+  }
+  .sched-upload-dropzone-icon { font-size: 26px; }
+  .sched-upload-dropzone-text { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+  .sched-upload-hint { font-size: 11.5px; color: var(--text-faint); margin-top: 4px; }
+
+  .sched-upload-summary { font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .sched-upload-summary .ok-count { color: var(--primary-dark); }
+  .sched-upload-summary .err-count { color: var(--overdue); }
+  .sched-upload-summary-error { color: var(--overdue); }
+
+  .sched-upload-table-wrap { max-height: 320px; overflow-y: auto; }
+  .sched-upload-table th, .sched-upload-table td { white-space: normal; }
+  .sched-upload-row-error { background: var(--overdue-bg); }
+  .sched-upload-error-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--overdue);
+    white-space: nowrap;
+  }
+

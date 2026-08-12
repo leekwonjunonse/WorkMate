@@ -1,0 +1,212 @@
+/* ==========================================================
+ * 08-tables.css
+ * 정기업무/영업요청/고객요청 테이블 뷰
+ * ========================================================== */
+
+  /* schedule & request table wrapper for mobile responsiveness */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 12px;
+  }
+
+  .schedule-table, .request-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    min-width: 600px; /* 모바일 가로 스크롤 보장 */
+  }
+
+  .schedule-table th, .request-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: #f3f4fa;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .schedule-table td, .request-table td {
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+  }
+
+  /* 영업사원/고객·회사명 칸 - 영문/숫자가 공백 없이 길게 이어져도(예: 이메일
+     주소, 영문 회사명) 표 폭을 밀어내지 않고 25자 내외 너비에서 줄바꿈되게 함 */
+  .cell-salesperson, .cell-company {
+    max-width: 200px;
+    word-break: break-all;
+    white-space: pre-wrap;
+  }
+
+  .schedule-table tbody tr, .request-table tbody tr { transition: background-color 0.1s ease; }
+  /* 줄무늬(zebra) 배경으로 가로줄을 눈으로 쉽게 따라갈 수 있게 함 */
+  .schedule-table tbody tr:nth-child(even), .request-table tbody tr:nth-child(even) { background: #fafbfd; }
+  .schedule-table tbody tr:hover, .request-table tbody tr:hover { background: var(--primary-bg); }
+  /* 더블클릭하면 수정 모달이 열리므로, 행 위에서 클릭 가능함을 커서로 살짝 힌트 */
+  .schedule-table tbody tr, .request-table tbody tr { cursor: pointer; }
+  .schedule-table tr:last-child td, .request-table tr:last-child td { border-bottom: none; }
+  .schedule-table tr.already-added { opacity: 0.45; }
+
+  /* 마감일 임박/지연 행 강조(2026-08-12, D-day 자동 시각화) - 영업요청/고객요청/수시업무
+     테이블 공통(.request-table 재사용). 줄무늬(:nth-child even/hover)와 specificity가
+     같아 순서로만 이기면 깨지기 쉬우므로, "table.request-table"까지 넣어 타입 셀렉터를
+     하나 더 얹어 항상 이기도록 한다(자세한 내용은 위 dueRowClass/dueDdayBadgeInfo 참고). */
+  table.request-table tbody tr.overdue { background: var(--overdue-bg); }
+  table.request-table tbody tr.soon { background: var(--soon-bg); }
+  table.request-table tbody tr.overdue:hover { background: var(--overdue-bg); filter: brightness(0.97); }
+  table.request-table tbody tr.soon:hover { background: var(--soon-bg); filter: brightness(0.97); }
+
+  /* 업무명처럼 그 행의 핵심 정보가 되는 첫 텍스트는 살짝 굵게 강조 */
+  .schedule-table td > div:first-child:not(.row-btns),
+  .request-table td.req-content {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .day-badge {
+    display: inline-block;
+    background: var(--primary-bg);
+    color: #3a3fc4;
+    font-weight: 800;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .sched-detail {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+
+  /* archive-notes-summary(2026-08-07) - 보관함(26d-modal-archive.js) 테이블에서
+     notes 규칙 기반 요약(06-domain-logic.js summarizeCardNotes, AI 미사용)을
+     보여주는 보조 텍스트. 위 .sched-detail(정기업무 상세 설명)과 목적이 같아
+     같은 톤을 그대로 재사용 - 새 스타일을 따로 만들지 않고 일관성을 유지한다.
+     -webkit-line-clamp로 2줄을 넘는 요약은 잘라, 좁은 열에서도 행 높이가
+     들쭉날쭉해지지 않게 한다(css/07-board-cards.css의 .card-notes-summary와
+     동일한 절단 규칙). */
+  .archive-notes-summary {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 3px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .pending-note {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--req);
+    font-weight: 700;
+    background: var(--req-bg);
+    border-radius: 6px;
+    padding: 2px 7px;
+  }
+
+  .row-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  .add-row-btn {
+    background: var(--primary-bg);
+    color: var(--primary-dark);
+    border: 1px solid #c6cbf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+  .add-row-btn:hover { background: #dfe2fa; }
+  .add-row-btn:disabled {
+    background: #f1f5f9;
+    color: var(--text-muted);
+    border-color: var(--border);
+    cursor: default;
+  }
+
+  .edit-row-btn {
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+  .edit-row-btn:hover { background: #e2e8f0; }
+
+  .del-row-btn {
+    background: var(--overdue-bg);
+    color: var(--overdue);
+    border: 1px solid #fecaca;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+  .del-row-btn:hover { background: #fde2e2; }
+
+  .status-select {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 6px;
+  }
+
+  .status-select.st-대기 { color: var(--text-muted); }
+  .status-select.st-처리중 { color: var(--soon); font-weight: 700; }
+  .status-select.st-반영완료 { color: var(--done); font-weight: 700; }
+
+  /* 공백 없는 긴 알파벳/기호도 칼럼 너비에 맞춰 강제로 줄바꿈 처리 */
+  .req-content {
+    max-width: 280px;
+    line-height: 1.5;
+    word-break: break-all;    /* 연속된 문자열도 너비를 넘어가면 강제 줄바꿈 */
+    overflow-wrap: anywhere;  /* 레이아웃 이탈 방지 */
+    white-space: pre-wrap;    /* 기존 줄바꿈(\n) 유지 */
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px;
+    color: var(--text-muted);
+    font-size: 13px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  #calendar-container {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    /* 캘린더에 실제 높이를 줘야 FullCalendar가 자체 스크롤 영역을 만든다.
+       그래야 all-day 줄은 그대로 고정되고, 그 아래 시간대만 내부적으로 스크롤됨.
+       (높이를 안 주면 캘린더 전체가 페이지 흐름을 따라가며 페이지 자체가 스크롤됨) */
+    height: calc(100vh - 260px);
+    min-height: 480px;
+  }
+
+  #calendar { height: 100%; }

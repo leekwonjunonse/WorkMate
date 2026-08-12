@@ -1,0 +1,150 @@
+/* ==========================================================
+ * 03-header.css
+ * 상단 헤더 영역: 로고, 제목/부제목 편집, 상단 고정바
+ * ========================================================== */
+
+  /* 스크롤 시 전체 상단 영역 고정
+     ※ 예전에는 반투명 배경 + backdrop-filter(blur) 조합을 썼는데,
+        position:sticky 와 backdrop-filter 를 같이 쓰면 크롬에서 스크롤 중
+        아래 카드가 살짝 비쳐 보이는(고스팅) 렌더링 버그가 있어 제거함.
+        완전 불투명 배경으로 바꿔서 아래 내용이 절대 비치지 않도록 함. */
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    margin: -22px -24px 0 -24px;
+    padding: 20px 24px 12px 24px;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 6px 16px -12px rgba(20,23,40,0.25);
+  }
+
+  .sticky-header .tabs { margin-bottom: 12px; }
+
+  .board-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .header-ci-logo {
+    height: 28px; /* 기존 20px 대비 약 2mm(≈7.6px) 확대 */
+    width: auto;
+    display: block;
+    object-fit: contain;
+    margin: 0 0 6px -6px;
+    opacity: 0.92;
+  }
+
+  .editable-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+  }
+
+  .editable-group + .editable-group {
+    margin-top: 2px;
+    min-height: 24px;
+  }
+
+  .board-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    margin: 0;
+    color: var(--text);
+    padding: 2px 6px;
+    margin-left: -6px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .board-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+    padding: 2px 6px;
+    margin-left: -6px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .board-title:hover, .board-subtitle:hover {
+    background-color: rgba(20,23,40,0.06);
+  }
+
+  .edit-input {
+    width: 100%;
+    border: 1px solid var(--primary);
+    border-radius: 5px;
+    padding: 3px 8px;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(51,70,211,0.16);
+    background-color: #ffffff;
+  }
+
+  .edit-input.main-input {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .edit-input.sub-input {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    opacity: 0.4;
+    transition: opacity 0.15s, background-color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .editable-group:hover .btn-icon { opacity: 0.9; }
+  .btn-icon:hover { background-color: #e2e8f0; opacity: 1; }
+  .btn-group { display: flex; gap: 2px; }
+  .hidden { display: none !important; }
+
+  /* 편집 중에만 나타나는 저장/취소 아이콘: 항상 또렷하게 보이도록 opacity를 고정하고
+     의미가 바로 전달되도록 초록/빨강 색상을 구분 */
+  .btn-icon-save { opacity: 1; color: var(--done); font-weight: 700; }
+  .btn-icon-save:hover { background-color: var(--done-bg); }
+  .btn-icon-cancel { opacity: 1; color: var(--overdue); font-weight: 700; }
+  .btn-icon-cancel:hover { background-color: var(--overdue-bg); }
+
+  /* ── 헤더 디지털시계(2026-08-12) - .board-header 우측(진행중/지연됨 등
+     stats-row 바로 위)에 배치. 헤더에서 유일하게 "지금 이 순간"을 보여주는
+     요소라 눈에 띄되 통계 칩들(stats-row)보다는 한 단계 낮은 위계로 - 칩과
+     같은 채움 배경 대신 옅은 텍스트 색 + tabular-nums로 숫자가 분마다
+     바뀌어도 폭이 흔들리지 않게 한다. 실제 갱신은 js/09-render-core.js
+     updateHeaderClock()가 담당(전체 재렌더 없이 텍스트만 교체). ── */
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .header-clock {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    padding-right: 2px;
+  }

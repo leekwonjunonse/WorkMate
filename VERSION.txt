@@ -1,0 +1,67 @@
+WorkMate Board 배포 버전: v2026.08.12-1
+빌드 일시: 2026-08-12
+
+⚠️ 이번 빌드에서 중요한 패키징 버그를 수정했습니다: v2026.08.10-3 빌드는
+CDN → vendor/(자체 호스팅 라이브러리: Pretendard/Chart.js/FullCalendar/
+JSZip/qrcode-generator) 전환 이후에 만들어졌는데도 vendor/ 폴더가 빠져있어,
+새 PC에 압축 해제해서 실행하면 차트·달력·PPT 생성·QR 공유가 전부 깨졌을
+가능성이 있습니다. 이미 v2026.08.10-3을 배포한 PC가 있다면 이 버전으로
+다시 설치해주세요.
+
+이번 버전 주요 변경사항 (v2026.08.10-3 이후 누적):
+- [중요/버그수정] 배포 zip에 vendor/ 폴더 누락 수정(위 참고)
+- 이벤트 위임 전환 작업 Check 단계에서 Critical 버그 발견·수정: 아웃룩
+  메일을 보드 컬럼에 드롭하면 카드가 중복 파싱되어 모달이 두 번 열리려던
+  문제 - e.stopPropagation() → e.stopImmediatePropagation()으로 수정
+  (js/15-events-board.js). Plan/Design/Analysis/Report 문서화 후
+  docs/archive/2026-08/board-event-delegation-perf/로 보관
+- 로컬 모드("서버 없이") 시작 안내 화면 신규 추가 - 서버 모드의 시작 안내
+  화면과 대칭으로, 처음 사용하는 상황에서만 한 번 보여줌. local.html/
+  server.html/local-privacy.html 세 진입점 모두 각자의 localStorage 키로
+  안내를 봤는지 독립적으로 기억함(billing-board-onboarding-seen-*-v1)
+  (js/00-config.js, js/01-state.js, js/04m-local-mode-screens.js,
+  js/09-render-core.js)
+- D-day/마감일 자동 시각화를 업무달력(캘린더)·영업요청·고객요청·수시업무
+  테이블까지 확장(기존엔 Work Board 카드에만 있었음), 지연/임박 행 강조
+  CSS도 함께 보강 (js/06-domain-logic.js, js/08-calendar.js,
+  js/12-render-tables.js, css/08-tables.css, css/09-calendar.css)
+- Work Board 메인 헤더에 분 단위 디지털시계 추가 (js/03-utils.js,
+  js/09-render-core.js, css/03-header.css)
+- 모바일 음성 업무 생성, 사내/사외고객·수시업무 상호 카테고리 전환 기능 추가
+- 다크모드 스위치 추가, 업무달력을 Notion 스타일로 리디자인
+- 업무 QR 공유(PC→휴대폰 읽기전용), 로컬 프라이버시 전용 모드,
+  Windows 설치 스크립트에서 백엔드 자동 기동 지원 추가
+- 온디바이스 AI 공급자(Chrome 내장 Gemini Nano) 추가, CDN 라이브러리를
+  vendor/ 자체 호스팅으로 전환
+- 모든 업무 모달의 담당자/고객명 필드 순서를 고객명·담당자 순으로 변경
+- 계정 인증/동기화 보안·안정성 재점검
+
+v2026.08.10-3 버전 변경사항:
+- local.html 사용 중 업무가 누적될수록 Chrome이 멈추는(응답없음) 현상 해결:
+  보드/정기업무/사내고객/사외고객/수시업무 5개 탭의 카드·행 이벤트를
+  전부 이벤트 위임(delegation) 구조로 전환해, 재렌더 시 리스너를 매번
+  새로 만들지 않고 카드 수와 무관하게 고정 개수만 유지하도록 개선
+  (js/15-events-board.js, js/16-events-schedule.js, js/17-events-requests.js,
+  js/18-events-claims.js, js/18b-events-adhoc.js)
+- PPT 보고서 다운로드 버튼에 생성 중 로딩 피드백(스피너) 추가
+  (js/33-modal-ppt-report.js)
+- 로컬모드/서버모드 사용자 매뉴얼 PDF 추가(docs/manual-local-mode.pdf,
+  docs/manual-server-mode.pdf)
+
+v2026.08.07-1 버전 변경사항:
+- PPT 보고서 AI 구조화 리워크: 토큰별 근거카드/신뢰도 표시, 총평(executive
+  summary) 카드, 피드백 기반 필드 재생성, 페르소나 특화 배지 및 보고서
+  종류별(주간/월간) 기본 프리셋 추가 — "현재 등록된 템플릿/페르소나"가
+  이번 배포판에 반영됨
+  (js/33-modal-ppt-report.js, js/00-config.js, js/32-pptx-template.js,
+  js/02b-default-ppt-samples.js)
+- 아웃룩 메일 드래그앤드롭 상세메모를 20줄 요약으로 개선
+- Work Board 4개 컬럼(대기/진행중/검토대기/완료)의 정렬 버튼 3종을
+  드롭다운 1개로 통합
+- 업무 등록/수정 모달 재설계 및 아웃룩 메일 일괄 드롭 지원, 보안팀 검토용
+  보안 점검 레포트 문서 추가
+
+⚠️ 검증 상태: 이번 빌드의 신규 기능(로컬 모드 안내 화면, D-day 시각화 확장,
+헤더 시계)은 Mac 개발 환경에서 Playwright(headless Chromium)로만 검증되었고,
+Windows Chrome/Edge 실기 확인은 아직 안 됐습니다(CLAUDE.md 원칙상 최종
+완료 판단 기준). 이 PC들에서 실제로 열어보고 문제가 있으면 알려주세요.

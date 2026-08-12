@@ -1,0 +1,380 @@
+/* ==========================================================
+ * 05-tabs-toolbar.css
+ * 탭 전환 UI, 툴바(필터/검색/뷰 전환 버튼)
+ * ========================================================== */
+
+  /* toolIcon()이 만드는 인라인 SVG 라인 아이콘의 공통 정렬. 플렉스 컨테이너
+     안(.tool-row-icon 등)에서는 align-items:center가 처리하고, board-tools-btn처럼
+     일반 텍스트 흐름 안에 아이콘+글자가 섞이는 경우엔 vertical-align으로 보정한다. */
+  .tool-icon { vertical-align: -3px; flex-shrink: 0; }
+  #board-tools-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .tool-caret { display: inline-flex; transform: rotate(90deg); opacity: 0.6; }
+
+  /* featureIcon()이 만드는 컬러 브랜드 아이콘(icons/*.svg, 탭/모달헤더/토글
+     버튼 등에서 이모지 대신 사용, 2026-08-06) - toolIcon과 동일한 이유로
+     텍스트 흐름 안에서 살짝 아래로 내려서 글자 베이스라인에 맞춘다. */
+  .feature-icon { vertical-align: -3px; flex-shrink: 0; }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    border-radius: 6px 6px 0 0;
+    padding: 9px 10px;
+    margin-right: 6px;
+    margin-bottom: -1px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .tab-btn:hover { color: var(--text); background: rgba(20,23,40,0.035); }
+
+  .tab-btn.active {
+    color: var(--primary);
+    font-weight: 700;
+    border-bottom-color: var(--primary);
+    background: var(--primary-bg);
+  }
+
+  .badge-count {
+    display: inline-block;
+    background: var(--req);
+    color: #fff;
+    font-size: 10px;
+    border-radius: 20px;
+    padding: 1.5px 6.5px;
+    margin-left: 5px;
+    font-weight: 700;
+    vertical-align: 1px;
+  }
+
+  .badge-count.claim {
+    background: var(--claim);
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 0;
+  }
+
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* Work Board 탭 "표준보기/간략보기" 2단 토글 - sched-excel-btn-group과
+     같은 방식(옅은 배경+테두리로 묶고, 선택된 쪽만 진하게)으로 하나의
+     단일 컨트롤처럼 보이게 한다. */
+  .view-mode-toggle {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .view-mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .view-mode-btn:hover { color: var(--text); }
+  .view-mode-btn.active { background: var(--panel); color: var(--primary-dark); box-shadow: var(--shadow); }
+
+  /* 정기업무 탭 상단의 양식 다운로드/일괄 업로드/내역 다운로드 버튼 3개를
+     하나의 묶음으로 보이도록 옅은 배경+테두리로 살짝 감싼다. */
+  .sched-excel-btn-group {
+    display: flex;
+    gap: 6px;
+    padding: 3px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+
+  .cal-view-toggle {
+    display: inline-flex;
+    background: #eef0f4;
+    border-radius: 9px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .cal-view-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .cal-view-btn.active {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: 0 1px 4px rgba(20,23,40,0.14);
+  }
+
+  /* 캘린더 탭의 소스별 체크박스(Work Board/정기업무/영업요청/고객요청 필터) —
+     예전엔 JS에서 style="display:inline-flex;..." 를 통째로 인라인으로 그렸는데,
+     색상(color)만 항목별로 달라서 데이터值이므로, 그 외 레이아웃 속성은 여기 CSS로 옮김 */
+  .cal-filter-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cal-filter-item input[type="checkbox"] { width: auto; }
+  .cal-filter-group { display: flex; gap: 12px; flex-wrap: wrap; }
+  .toolbar-hint { font-size: 13px; color: var(--text-muted); }
+  .toolbar-inline-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+  /* 툴바 우측의 "관리 도구" 모음 버튼 - 백업/복원/저장폴더/초기화 등 자주 쓰지
+     않는 관리용 기능들을 하나의 드롭다운으로 묶어서 툴바를 간결하게 유지.
+     2026-08-04 재설계: 이모지 아이콘을 모노크롬 라인 아이콘(toolIcon(),
+     js/03-utils.js)으로 통일하고, 각 항목을 카테고리별로 묶은 "아이콘 + 라벨/설명
+     + 화살표" 리스트 행(.tool-row)으로 재구성. 설명은 예전엔 hover 툴팁으로만
+     보였는데, 항상 보이는 보조 텍스트(.tool-row-desc)로 바꿔 한눈에 훑어볼 수
+     있게 했다. */
+  .toolbar-dropdown-wrap { position: relative; display: inline-block; }
+  /* 항목이 많아 화면 세로 높이를 넘어서면(작은 노트북 해상도 등) 메뉴 전체가
+     화면 아래로 잘려 나가던 문제를 막기 위해, 메뉴를 header(고정)/body(스크롤)
+     두 구역으로 나눈 flex 컬럼 레이아웃으로 구성. 뷰포트에 여유가 있으면 원래
+     내용 높이 그대로 보이고, 부족할 때만 body 영역 내부에서 스크롤된다. */
+  .toolbar-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 16px 40px -12px rgba(20,23,40,0.35);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    min-width: 300px;
+    max-width: 320px;
+    max-height: min(85vh, calc(100vh - 80px));
+    z-index: 500;
+  }
+  .toolbar-dropdown-menu.hidden { display: none; }
+
+  .toolbar-dropdown-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px 7px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .toolbar-dropdown-header span { white-space: nowrap; }
+  .toolbar-dropdown-close {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+  .toolbar-dropdown-close:hover { background: #f6f7fb; color: var(--text); }
+
+  /* 헤더 아래 실제 메뉴 목록 영역 - 내용이 뷰포트를 넘치면 이 영역 안에서만
+     세로 스크롤이 생기고, 헤더는 항상 위에 고정되어 보인다. */
+  .toolbar-dropdown-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-top: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .toolbar-dropdown-body::-webkit-scrollbar { width: 7px; }
+  .toolbar-dropdown-body::-webkit-scrollbar-track { background: transparent; }
+  .toolbar-dropdown-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; }
+  .toolbar-dropdown-body::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+  /* 카테고리 그룹 - 상자 테두리 없이, 위 그룹과는 여백 + 얇은 구분선만으로 분리 */
+  .tool-group { padding: 4px 2px; }
+  .tool-group + .tool-group { border-top: 1px solid var(--border); }
+  .tool-group-label {
+    padding: 4px 8px 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  /* 메뉴 항목 한 줄 - 좌측 아이콘, 중앙 라벨+설명(수직 중앙 정렬), 우측 화살표/토글 */
+  .tool-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: transparent;
+    border-radius: 10px;
+    text-align: left;
+    color: var(--text);
+  }
+  .tool-row:hover, .tool-row:focus-visible { background: #f6f7fb; }
+  .tool-row-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: var(--primary-bg);
+    color: var(--primary);
+  }
+  .tool-row-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .tool-row-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .tool-row-desc {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--text-muted);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tool-row-chevron {
+    flex-shrink: 0;
+    display: flex;
+    color: var(--text-faint);
+  }
+  /* 폴더/동기화처럼 "지금 연결되어 있음"을 나타내는 상태 - 아이콘 배지를
+     브랜드 컬러로 꽉 채워서 켜져 있다는 걸 한눈에 알아볼 수 있게 한다. */
+  .tool-row-active .tool-row-icon { background: var(--primary); color: #fff; }
+  .tool-row-active .tool-row-desc { color: var(--primary-dark); font-weight: 600; }
+  /* 저장 폴더 해제처럼, 바로 위 항목에 딸린 보조 동작은 살짝 들여써서
+     주 항목과의 위계 차이를 보여준다. */
+  .tool-row-sub { padding-left: 10px; }
+  .tool-row-sub .tool-row-icon { width: 26px; height: 26px; }
+
+  .tool-row-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .tool-row-toggle:hover { background: #f6f7fb; }
+  .tool-row-toggle .tool-row-icon { background: var(--panel); border: 1px solid var(--border); color: var(--text-muted); }
+
+  /* 위험 구역 - 위 일반 메뉴들과 구분선 + 여백으로 확실히 분리하고, 아이콘/글자를
+     경고색으로 채워서 파괴적 동작(데이터 초기화)임을 시각적으로 못 박는다. */
+  .tool-group-danger { padding-top: 6px; margin-top: 2px; border-top: 1px solid var(--border); }
+  .tool-row-danger .tool-row-icon { background: var(--overdue-bg); color: var(--overdue); }
+  .tool-row-danger .tool-row-label { color: var(--overdue); }
+  .tool-row-danger:hover { background: var(--overdue-bg); }
+
+  .gcal-setup-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 640px;
+  }
+  .gcal-embed-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .gcal-embed-wrap iframe { border-radius: 6px; display: block; }
+
+  select, input[type=text], input[type=date], input[type=month], input[type=number], textarea {
+    font-family: inherit;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    background: var(--panel);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  /* placeholder(입력 전 안내 문구, 예: "https://... 또는 D:\폴더\파일.xlsx")는 실제
+     입력된 값보다 눈에 덜 띄어야 하므로 옅은 회색으로. 브라우저 기본 placeholder
+     색이 본문 글자색과 너무 비슷해서 화면이 산만해 보이던 문제를 해결. */
+  input::placeholder, textarea::placeholder {
+    color: var(--text-faint);
+  }
+
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(51,70,211,0.14);
+  }
+
+  /* 키보드로 Tab 이동할 때 어떤 요소에 포커스가 있는지 명확히 보이도록.
+     마우스 클릭으로 얻은 포커스(:focus)까지 링을 씌우면 산만해 보이므로
+     키보드 포커스에만 적용되는 :focus-visible 만 사용 (접근성 배려) */
+  a:focus-visible,
+  input[type="checkbox"]:focus-visible,
+  input[type="radio"]:focus-visible,
+  .tab-btn:focus-visible,
+  .card:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    padding: 8px 14px;
+    transition: background 0.15s, opacity 0.15s, transform 0.08s, box-shadow 0.15s, border-color 0.15s;
+  }
+  button:active { transform: translateY(1px) scale(0.99); }
+  button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

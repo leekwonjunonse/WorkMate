@@ -1,0 +1,41 @@
+/* ==========================================================
+ * 12-responsive.css
+ * 768px 이하 모바일 반응형 보정
+ * ========================================================== */
+
+
+  @media (max-width: 768px) {
+    #board-app { padding: 12px; }
+    /* 데스크톱에선 로고~통계~탭~툴바 전체(.sticky-header)가 화면 위에 고정된
+       채 컬럼 안쪽만 스크롤되는 구조(07-board-cards.css)인데, 모바일은 이미
+       페이지 전체가 스크롤되는 방식으로 바꿔둔 상태라 이 블록까지 고정이면
+       (특히 방금 툴바를 세로로 펼치면서 더 길어져서) 화면 대부분을 헤더가
+       영구히 차지하고 칸반 보드는 한 줄도 안 보이게 된다 - 모바일에서는 고정을
+       풀어 헤더도 같이 스크롤되게 한다. */
+    .sticky-header { position: static; margin: -10px -10px 0 -10px; padding: 12px 10px 8px 10px; }
+    .board-header { gap: 10px; }
+    .center-dashboard { width: 100%; justify-content: center; }
+    .stats-row { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+    /* toolbar-left/right는 원래 data flex-wrap:wrap(05-tabs-toolbar.css)이라
+       줄바꿈 자체는 되지만, select 2개+검색창+버튼+보기토글(내부에 다시 버튼
+       2개)처럼 폭이 제각각인 항목들이 한 줄에 몰리면 flex-shrink 기본값 때문에
+       .view-mode-toggle 같은 항목이 자기 내용(nowrap 버튼 텍스트)보다 좁게
+       눌리고, 그 안의 글자가 박스 밖으로 조용히 삐져나왔다 - getBoundingClientRect
+       상으론 안 잡히고 scrollWidth로만 드러나는 오버플로라 body/html 전체 폭이
+       뷰포트보다 넓어져 버렸다(아이폰에서 "화면이 안 맞는" 원인). 아예 세로로
+       한 줄씩 쌓아서 폭 경쟁 자체를 없앤다 - 터치 타겟도 넓어져서 일석이조. */
+    .toolbar-left, .toolbar-right { width: 100%; flex-direction: column; align-items: stretch; }
+    .toolbar-left > *, .toolbar-right > * { width: 100%; }
+    .toolbar-left input[type="text"] { width: 100% !important; }
+  }
+
+  /* 좁은 화면(대략 폰 세로 폭)에서 모달 폼 보정. .field-row는 항상
+     display:flex라 고객명/담당자, 접수일/마감일처럼 2단으로 나란히 두는
+     칸이 폭이 좁아지면 눌려서 입력하기 불편해진다 - 이 구간에서만 세로로
+     풀어 각 입력칸이 화면 폭을 온전히 쓰게 한다(.modal-box 자체 폭 제한은
+     480px라 그보다 넓은 화면에서는 기존 2단 배치가 여전히 자연스럽다). */
+  @media (max-width: 480px) {
+    .modal-box { padding: 20px 16px; }
+    .field-row { flex-direction: column; gap: 14px; }
+  }

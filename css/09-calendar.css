@@ -1,0 +1,241 @@
+/* ==========================================================
+ * 09-calendar.css
+ * FullCalendar 이벤트 커스텀 스타일 - Notion 캘린더 느낌의 미니멀 테마
+ * (연한 그리드선, 점+텍스트 이벤트 태그, 넓은 여백, 오늘 날짜는 숫자만
+ * 원형 강조) + 빈 날짜 칸 호버 시 나타나는 "빠른 추가(+)" 버튼(08-calendar.js).
+ * ========================================================== */
+
+  /* ── 전체 톤: FullCalendar 기본 파란 테마를 걷어내고 앱 색상 변수로 통일 ── */
+  .fc {
+    --fc-border-color: var(--border);
+    --fc-neutral-bg-color: var(--panel);
+    --fc-page-bg-color: var(--panel);
+    --fc-today-bg-color: transparent; /* 셀 전체 배경 대신 날짜 숫자만 원형 강조(아래) */
+    font-size: 13px;
+  }
+  .fc .fc-scrollgrid {
+    border-color: var(--border);
+  }
+  .fc td, .fc th {
+    border-color: var(--border);
+  }
+
+  /* ── 상단 툴바(이전/다음/오늘 + 제목 + 보기 전환)를 앱의 버튼 스타일에 맞춤 ── */
+  .fc .fc-toolbar.fc-header-toolbar {
+    margin-bottom: 14px;
+  }
+  .fc .fc-toolbar-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+  .fc .fc-button {
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    box-shadow: none;
+    text-transform: none;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+  .fc .fc-button:hover {
+    background: var(--col-bg);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .fc .fc-button:focus {
+    box-shadow: 0 0 0 3px rgba(51,70,211,0.14);
+  }
+  .fc .fc-button-primary:not(:disabled).fc-button-active,
+  .fc .fc-button-primary:not(:disabled):active {
+    background: var(--primary-bg);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+  .fc .fc-today-button {
+    text-transform: none;
+  }
+  .fc .fc-button:disabled {
+    opacity: 0.45;
+  }
+
+  /* ── 요일 헤더: 옅은 회색 스몰캡 라벨(Notion 데이터베이스 헤더 느낌) ── */
+  .fc .fc-col-header-cell {
+    background: transparent;
+    padding: 6px 0;
+  }
+  .fc .fc-col-header-cell-cushion {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 4px 0;
+  }
+
+  /* ── 날짜 칸: 넉넉한 여백 + 오늘 날짜는 숫자만 원형으로 강조 ── */
+  .fc .fc-daygrid-day-frame {
+    padding: 3px;
+  }
+  .fc .fc-daygrid-day-top {
+    padding: 3px 5px 0;
+  }
+  .fc .fc-daygrid-day-number {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 3px 6px;
+    border-radius: 999px;
+    line-height: 1.3;
+  }
+  .fc .fc-day-today .fc-daygrid-day-number {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+  }
+  .fc .fc-day-other .fc-daygrid-day-number {
+    color: var(--text-faint);
+  }
+  .fc .fc-daygrid-day.fc-day-today {
+    background: transparent;
+  }
+
+  /* ── 빠른 추가(+) 버튼: 빈 날짜 칸에 마우스를 올렸을 때만 나타남 ──
+     Design Ref: 2026-08-12 "업무달력을 Notion과 같은 형태로" - Notion의
+     "칸에 마우스를 올리면 + 버튼이 뜨고, 누르면 그 자리에서 제목만 입력해
+     바로 항목이 생기는" 빠른 추가 UX를 재현. FullCalendar가 각 날짜 칸을
+     다시 그릴 때마다(dayCellDidMount, 08-calendar.js) 이 버튼을 주입한다. */
+  .fc .fc-daygrid-day {
+    position: relative;
+  }
+  .cal-quick-add-btn {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 6px;
+    background: var(--col-bg);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.12s ease, transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    z-index: 2;
+  }
+  .fc .fc-daygrid-day:hover .cal-quick-add-btn {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .cal-quick-add-btn:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* ── 빠른 추가 인라인 입력 팝오버(08-calendar.js openCalendarQuickAdd) ── */
+  .cal-quick-add-popover {
+    position: absolute;
+    z-index: 1000;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    padding: 8px;
+    width: 220px;
+  }
+  .cal-quick-add-popover input {
+    width: 100%;
+    font-size: 13px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .cal-quick-add-popover .cal-quick-add-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin: 6px 2px 0;
+  }
+
+  /* ── 이벤트: 사각 배지 대신 옅은 배경 + 상태 점(dot) + 텍스트의 "태그"
+     느낌으로 - Notion 캘린더의 색상 점 스타일을 참고. 색상은 앱의 칸반
+     컬럼(대기/진행중/검토대기/완료) 액센트와 동일하게 맞춰 보드-캘린더 간
+     상태 색이 일관되게 대응된다. */
+  .fc-event {
+    cursor: pointer;
+    font-size: 11.5px !important;
+    font-weight: 600;
+    padding: 3px 6px 3px 5px !important;
+    border-radius: 6px !important;
+    margin-bottom: 3px !important;
+    border: none !important;
+    background: var(--col-bg) !important;
+    --fc-event-text-color: var(--text) !important;
+  }
+  .fc-event,
+  .fc-event .fc-event-main,
+  .fc-event .fc-event-main-frame,
+  .fc-event .fc-event-title-container,
+  .fc-event .fc-event-title,
+  .fc-event .fc-event-time {
+    color: var(--text) !important;
+  }
+  .fc-daygrid-event-dot {
+    display: none; /* FullCalendar 기본 점 대신 아래 ::before로 직접 그림 */
+  }
+  .fc-event .fc-event-main-frame {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .fc-event .fc-event-main-frame::before {
+    content: '';
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--stage-todo);
+  }
+  .fc-event-status-완료 .fc-event-main-frame::before { background: var(--stage-done); }
+  .fc-event-status-진행중 .fc-event-main-frame::before { background: var(--stage-progress); }
+  .fc-event-status-검토대기 .fc-event-main-frame::before { background: var(--stage-review); }
+  .fc-event-status-대기 .fc-event-main-frame::before { background: var(--stage-todo); }
+  .fc-event-status-완료 {
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+  .fc-event:hover {
+    background: var(--primary-bg) !important;
+  }
+
+  /* ── D-day 자동 시각화(2026-08-12) - 상태 점(위) 색과는 별개로, 마감이
+     임박/지연된 이벤트는 왼쪽 강조 바 + 옅은 배경으로 한 번 더 눈에 띄게 함.
+     제목 앞 "D-DAY · [진행중] ..." 텍스트는 08-calendar.js에서 붙인다.
+     보드 카드의 .dday-chip과 같은 색상 변수(--overdue/--soon)를 써서
+     보드-캘린더 간 긴급도 색이 일관되게 대응된다. ── */
+  .fc-event.dday-overdue {
+    background: var(--overdue-bg) !important;
+    box-shadow: inset 3px 0 0 var(--overdue);
+    animation: fc-event-overdue-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes fc-event-overdue-pulse {
+    0%, 100% { box-shadow: inset 3px 0 0 var(--overdue); }
+    50% { box-shadow: inset 3px 0 0 var(--overdue), 0 0 0 2px var(--overdue-bg); }
+  }
+  .fc-event.dday-today {
+    background: var(--overdue-bg) !important;
+    box-shadow: inset 3px 0 0 var(--overdue);
+  }
+  .fc-event.dday-tomorrow {
+    background: var(--soon-bg) !important;
+    box-shadow: inset 3px 0 0 var(--soon);
+  }

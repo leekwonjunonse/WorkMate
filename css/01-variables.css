@@ -1,0 +1,82 @@
+/* ==========================================================
+ * 01-variables.css
+ * 색상/타이포/여백 등 디자인 토큰 (CSS 변수) + CI 워터마크
+ * ========================================================== */
+
+  :root {
+    --bg: #f3f4f8;
+    --panel: #ffffff;
+    --border: #e7e9f1;
+    --border-strong: #ccd1dd;
+    --text: #13161f;
+    --text-muted: #656d80;
+    --text-faint: #99a1b3;
+    --primary: #3346d3;
+    --primary-dark: #232fa6;
+    --primary-bg: #edeffd;
+    --overdue: #db3b3f;
+    --overdue-bg: #fdeceb;
+    --soon: #c07f0a;
+    --soon-bg: #fdf3e0;
+    --done: #128a5e;
+    --done-bg: #e6f6ef;
+    --req: #7b3fe0;
+    --req-bg: #f3eefd;
+    --claim: #0e78ae;
+    --claim-bg: #e8f5fb;
+    --adhoc: #0f766e;
+    --adhoc-bg: #e6f5f3;
+    --col-bg: #eef0f6;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --accent-gold: #b8860b;
+    --shadow: 0 1px 2px rgba(20,23,40,0.04), 0 1px 4px rgba(20,23,40,0.045);
+    --shadow-md: 0 10px 24px -8px rgba(20,23,40,0.16), 0 3px 8px -3px rgba(20,23,40,0.08);
+    --shadow-lg: 0 20px 45px -12px rgba(20,23,40,0.22), 0 6px 14px -6px rgba(20,23,40,0.1);
+    /* 칸반 단계별 액센트 컬러: 컬럼이 곧 업무 진행 상태이므로, 상태를 색으로 즉시 구분 */
+    --stage-todo: #97a0b3;
+    --stage-progress: #3346d3;
+    --stage-review: #7b3fe0;
+    --stage-done: #128a5e;
+  }
+
+  /* 다크모드(2026-08-12) - 관리 도구의 "다크모드" 토글이 document.body에
+     dark-mode 클래스를 붙이면 이 블록이 위 :root 변수를 전부 재정의한다
+     (tooltips-off 클래스와 동일한 패턴, js/15-events-board.js 참고). 변수
+     이름/의미는 그대로 두고 값만 어두운 배경에 맞게 바꿔서, 이 변수들을
+     쓰는 나머지 CSS 파일은 전혀 손대지 않아도 대부분 자동으로 다크모드가
+     적용된다 - 색을 직접 하드코딩한 일부 지점(예: 캘린더 라이브러리 자체
+     색상)만 별도 파일에서 추가로 보정한다. */
+  body.dark-mode {
+    --bg: #14161f;
+    --panel: #1c1f2b;
+    --border: #2a2e3d;
+    --border-strong: #3a3f52;
+    --text: #eef0f6;
+    --text-muted: #9aa1b5;
+    --text-faint: #6b7185;
+    --primary: #5b6eea;
+    --primary-dark: #4453c9;
+    --primary-bg: #232a4d;
+    --overdue: #f2555a;
+    --overdue-bg: #3a1e20;
+    --soon: #e0a83f;
+    --soon-bg: #3a2e14;
+    --done: #2fcf94;
+    --done-bg: #123324;
+    --req: #a780f0;
+    --req-bg: #2c2140;
+    --claim: #4db8ec;
+    --claim-bg: #16283a;
+    --adhoc: #34c9ba;
+    --adhoc-bg: #123330;
+    --col-bg: #1a1d29;
+    --accent-gold: #d9a838;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.25);
+    --shadow-md: 0 10px 24px -8px rgba(0,0,0,0.55), 0 3px 8px -3px rgba(0,0,0,0.4);
+    --shadow-lg: 0 20px 45px -12px rgba(0,0,0,0.6), 0 6px 14px -6px rgba(0,0,0,0.45);
+    --stage-todo: #6b7185;
+    --stage-progress: #5b6eea;
+    --stage-review: #a780f0;
+    --stage-done: #2fcf94;
+  }

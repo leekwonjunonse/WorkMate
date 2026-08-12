@@ -1,0 +1,604 @@
+/* ==========================================================
+ * 11-misc-components.css
+ * 토스트 알림, 체크박스 선택/일괄삭제 바, 이력 테이블, 백업 목록, 푸터
+ * ========================================================== */
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: #1a1d2b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 2000;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 메일 드래그 앤 드롭 오버레이(29-email-attach.js) - 아웃룩 메일 등 외부
+     콘텐츠를 화면 위로 끌고 오는 동안 전체 화면에 살짝 겹쳐 보이는 드롭존.
+     실제 카드/파일 내용을 가리지 않도록 반투명 배경 + 점선 테두리로 표시. */
+  .email-drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(51,70,211,0.10);
+    backdrop-filter: blur(1px);
+    pointer-events: none; /* 드롭존 자체는 클릭/드래그 이벤트를 가로채지 않음(document가 처리) */
+  }
+  /* 이중 안전장치: 29-email-attach.js의 hasOpenModal() 가드가 정상적으로 막아
+     주지만(1차 방어선), 혹시 모를 타이밍 이슈(예: 모달이 열리는 도중에 드래그가
+     시작되는 극단적 경우)에 대비해 모달이 DOM에 떠 있는 동안에는 CSS 레벨에서도
+     항상 숨긴다. :has()를 지원하지 않는 구형 브라우저에서는 이 규칙만 무시되고
+     JS 가드가 그대로 동작하므로 기능상 문제는 없다. */
+  body:has(.modal-overlay) .email-drop-overlay {
+    display: none !important;
+  }
+  /* 드롭존 레이어 안에 아이콘/뱃지 등 자식 요소가 추가되더라도, 그 요소들이
+     마우스/드래그 이벤트를 가로채 document 레벨 dragleave가 오발생(→ 카운터
+     불일치 → 잔상)하는 일이 없도록 하위 전체에 일괄 적용한다. */
+  .email-drop-overlay * {
+    pointer-events: none;
+  }
+  .email-drop-box {
+    /* 부모(.email-drop-overlay)의 pointer-events: none은 기본적으로 자식에도
+       상속되지만, 그 사실에 암묵적으로 의존하면 나중에 이 박스 안에 버튼 등
+       상호작용 요소가 추가될 때 pointer-events가 무심코 auto로 바뀌어 다시
+       "자식 요소가 마우스/드래그 이벤트를 가로채 dragleave가 잘못 발생하는"
+       문제가 재발할 수 있다. 그래서 명시적으로 다시 한번 선언해둔다. */
+    pointer-events: none;
+    margin: 28px;
+    padding: 28px 42px;
+    border: 2.5px dashed var(--primary);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--primary-dark);
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card-select-row { /* 체크박스 줄(card-title-row) + 그 아래 태그/마감일 줄(card-body-indent)을 묶는 단순 블록 컨테이너 */ }
+
+  /* 체크박스와 제목을 같은 flex 줄에 둔다. align-items:center를 쓰면 제목이
+     두 줄 이상으로 늘어날 때 체크박스가 전체 블록의 세로 중앙(줄바꿈된
+     텍스트 사이)으로 내려가 버리므로, flex-start로 상단을 맞추고 체크박스
+     쪽에서 첫 줄 텍스트 중심까지만 별도로 보정한다(.card-select-wrap 참고). */
+  .card-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  /* 태그/마감일 줄은 체크박스 폭(14px) + gap(8px)만큼 들여써서 위 제목
+     텍스트와 좌측이 맞도록(체크박스가 아니라) 정렬한다. */
+  .card-body-indent { margin-left: 22px; }
+
+  /* 카드 좌측 상단 체크박스를 담는 래퍼 - 다중 선택 전용(완료 처리는
+     card-quick-done-btn이 담당). js/15-events-board.js 참고. <label>이
+     padding만큼 눈에 안 보이는 클릭 영역을 넓혀주고, 그만큼을 음수 margin으로
+     상쇄해 레이아웃(card-title-row의 flex 배치)에는 영향을 주지 않는다 -
+     체크박스 자체는 14px로 작게 유지하면서도 실제 클릭/터치 가능 영역은
+     32px 이상 확보된다(14 + padding 9*2 = 32px).
+     좌/우/하단 margin은 위 padding을 그대로 상쇄(-9px)하지만, 상단만 다르다 -
+     .card-title-row가 align-items:flex-start라 이 래퍼도 기본적으로는 제목과
+     같은 상단선에서 시작하는데, 그러면 32px 높이 박스 안에서 체크박스가
+     중앙(위에서 16px)에 그려져 제목 "첫 줄" 텍스트 중심(줄간격 21px의
+     절반=10.5px)보다 살짝 아래로 처져 보인다. margin-top을 나머지(-9px)보다
+     덜 파이게 해서 그 차이(≈5.5px)만큼 래퍼를 아래로 내려 체크박스 중심을
+     첫 줄 텍스트 중심에 맞춘다. card-title의 font-size(14px)나 line-height
+     (1.5)가 바뀌면 이 값도 다시 맞춰야 한다. */
+  .card-select-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px;
+    margin: -6px -9px -9px -9px;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+  .card-select-wrap:hover { background: var(--primary-bg); }
+  .card-select-wrap:active { background: #e0e3fb; }
+
+  /* 네이티브 accent-color 체크박스는 테두리 색/굵기·radius를 브라우저마다
+     제각각으로 그려서 얇고 정돈된 느낌을 낼 수 없었다. appearance:none으로
+     기본 렌더링을 완전히 지우고, 테두리·배경·체크마크(::after)를 직접
+     그려 카드 제목과 세로 중앙이 맞는 작고 정돈된 박스로 만든다. */
+  .card-select-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px;
+    margin: 0 !important;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    background: var(--panel);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 4px;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .card-select-checkbox:hover { border-color: var(--primary); }
+  .card-select-checkbox:checked {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .card-select-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 3px;
+    height: 7px;
+    border: solid #fff;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .bulk-action-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--primary-bg);
+    border: 1px solid #c6cbf5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .bulk-action-bar select, .bulk-action-bar button { font-size: 12px; padding: 5px 9px; }
+  .bulk-action-bar .bulk-count { font-weight: 700; color: var(--primary-dark); }
+
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .history-table th {
+    text-align: left;
+    color: var(--text-muted);
+    background: #f8fafc;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .history-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-modal-box { max-width: 560px; }
+  .archive-row-actions {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .archive-row-actions .btn-sm { padding: 4px 9px; font-size: 11px; }
+  .trend-chart-wrapper { position: relative; height: 220px; margin-top: 10px; }
+  .autobackup-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+  .autobackup-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  /* 데이터 초기화 모달: 방금 초기화를 마친 항목은 버튼을 비활성화해서
+     "이미 처리됨"을 시각적으로 알려준다 */
+  .reset-item-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* 모바일 반응형 미디어 쿼리 추가 보완 */
+  .app-footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-faint);
+    padding: 18px 0 4px;
+  }
+
+  /* ── On/Off 토글 스위치 ───────────────────────────────────────────
+   * Design Ref: docs/02-design/features/completion-stamp-animation.design.md
+   * 재사용 가능한 iOS 스타일 토글. "관리 도구" 드롭다운의 tool-row-toggle
+   * 항목들(완료 도장, 공지 배너)에서 사용. */
+  .toggle-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--border-strong);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.18s ease;
+  }
+  .toggle-switch.on { background: var(--primary); }
+  .toggle-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(20,23,40,0.35);
+    transition: transform 0.18s cubic-bezier(.2,.7,.3,1.1);
+  }
+  .toggle-switch.on .toggle-switch-knob { transform: translateX(16px); }
+
+  /* 카드 위에 겹쳐지는 도장 오버레이. 카드는 이미 position:relative라
+     별도 wrapper 없이 바로 자식으로 붙일 수 있다. */
+  .completion-stamp {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none; /* 카드 클릭/드래그를 가리지 않음 */
+    z-index: 5;
+    overflow: visible;
+  }
+  .completion-stamp-badge {
+    /* 실제 잉크 도장의 이중 테두리(굵은 안쪽 선 + 가는 바깥쪽 선, 그 사이 여백) -
+       outline은 border 바깥에 offset을 두고 그려지므로 별도 wrapper 없이
+       한 겹 더 두른 도장 테두리를 표현할 수 있다. */
+    border: 3px solid var(--done);
+    outline: 1.5px solid var(--done);
+    outline-offset: 3px;
+    color: var(--done);
+    background: rgba(255,255,255,0.88);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    padding: 4px 14px;
+    border-radius: 6px;
+    transform: rotate(-15deg) scale(2.2);
+    opacity: 0;
+    /* index.html의 #stamp-roughen SVG 필터로 테두리·글자 가장자리를 살짝
+       번지고 거칠게 만들어 인쇄된 배지가 아니라 눌러 찍은 잉크 도장처럼
+       보이게 한다. mix-blend-mode는 카드의 흰 배경에 잉크가 스며든 느낌을 더한다. */
+    filter: url(#stamp-roughen);
+    mix-blend-mode: multiply;
+    animation: completion-stamp-pop 1.5s cubic-bezier(.2,.9,.3,1.2) forwards;
+  }
+  @keyframes completion-stamp-pop {
+    0%   { transform: rotate(-15deg) scale(2.2); opacity: 0; }
+    35%  { transform: rotate(-15deg) scale(0.92); opacity: 1; }
+    45%  { transform: rotate(-15deg) scale(1.05); opacity: 1; }
+    55%  { transform: rotate(-15deg) scale(1);    opacity: 1; }
+    80%  { transform: rotate(-15deg) scale(1);    opacity: 1; }
+    100% { transform: rotate(-15deg) scale(1);    opacity: 0; }
+  }
+
+  /* ── 🔒 마스터 비밀번호 잠금 화면 (js/04b-crypto-lock.js) ────────────
+     #board-app 안을 통째로 대체해서 그려진다(09-render-core.js render()).
+     Design Ref: lock-screen-sejong-mockup-redesign(2026-08-08) - 사용자가 준
+     Gemini_Generated_Image_az857oaz857oaz85.png 보안 컨셉 목업의 구도를 재현:
+     다크 네이비 배경(레드 액센트 바 + 서버랙 슬랫 + 워터마크 자물쇠 + 그린/블루
+     LED 점멸) 정중앙에 반투명 유리 카드, 회사 로고는 우측 하단에 작게. 색상
+     변수는 전역 :root를 오염시키지 않도록 .lock-screen 스코프에만 선언한다. */
+  .lock-screen {
+    --sj-navy: #0a0e1f;
+    --sj-blue: #1a56db;
+    --sj-blue-light: #3b7cf5;
+    --sj-red: #e0483e;
+    --sj-green: #22e0a0;
+    --sj-gray: #9aa4b8;
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+    font-family: -apple-system, "Malgun Gothic", sans-serif;
+  }
+  /* #board-app은 평소 보드 화면을 위해 padding/배경/둥근 모서리(02-base.css)를
+     갖고 있는데, 잠금 화면일 땐 그게 그대로 흰 테두리처럼 보인다 - render()
+     (09-render-core.js)가 잠금/최초등록 화면을 그릴 때만 이 클래스를 붙여
+     그 여백/배경을 지우고 화면 전체를 채운다(:has() 미지원 구형 브라우저에서도
+     동작하도록 CSS 선택자 대신 JS로 명시적으로 토글). */
+  #board-app.board-app-fullbleed {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    min-height: 0;
+  }
+  .lock-screen .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(115deg, #060911 0%, #0a0e1f 35%, #10182e 60%, #131c33 100%);
+    overflow: hidden;
+  }
+  .lock-screen .rack-slats {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(100deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 2px, transparent 2px, transparent 46px);
+    opacity: .8;
+  }
+  .lock-screen .rack-slats::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(100deg, rgba(20,30,55,.5) 0px, rgba(20,30,55,.5) 30px, rgba(8,12,24,.4) 30px, rgba(8,12,24,.4) 44px);
+  }
+  .lock-screen .hero-accent-bar {
+    position: absolute;
+    top: 8%;
+    left: 5%;
+    width: 10px;
+    height: 28%;
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--sj-red), rgba(224,72,62,0));
+    box-shadow: 0 0 28px 4px rgba(224,72,62,.35);
+  }
+  .lock-screen .hero-watermark-lock {
+    position: absolute;
+    top: 50%;
+    left: 20%;
+    width: 360px;
+    height: 360px;
+    transform: translate(-50%, -50%);
+    color: rgba(59,124,245,.07);
+    pointer-events: none;
+  }
+  .lock-screen .hero-watermark-lock svg { width: 100%; height: 100%; }
+  .lock-screen .hero-bracket {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    opacity: .5;
+  }
+  .lock-screen .hero-bracket::before,
+  .lock-screen .hero-bracket::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid rgba(255,255,255,.35);
+  }
+  .lock-screen .hero-bracket::before { top: 0; left: 0; border-right: none; border-bottom: none; }
+  .lock-screen .hero-bracket::after { bottom: 0; right: 0; border-left: none; border-top: none; }
+  .lock-screen .bracket-1 { top: 14%; right: 22%; }
+  .lock-screen .bracket-2 { bottom: 20%; left: 13%; }
+  .lock-screen .bracket-3 { top: 64%; right: 15%; }
+  .lock-screen .hero-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 22% 30%, rgba(30,60,140,.28), transparent 55%), linear-gradient(180deg, rgba(6,9,17,0) 0%, rgba(6,9,17,.85) 100%);
+  }
+  .lock-screen .led {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--sj-green);
+    box-shadow: 0 0 8px 2px rgba(34,224,160,.9);
+    animation: sjLedBlink 2.6s ease-in-out infinite;
+  }
+  .lock-screen .led.blue {
+    background: var(--sj-blue-light);
+    box-shadow: 0 0 8px 2px rgba(59,124,245,.9);
+  }
+  @keyframes sjLedBlink {
+    0%, 100% { opacity: .15; }
+    45%, 55% { opacity: 1; }
+    90% { opacity: .15; }
+  }
+
+  .lock-screen .lock-password-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,.55);
+    text-align: left;
+    margin: 0 0 8px;
+  }
+
+  .lock-screen .lock-wrap {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+  .lock-screen .lock-card {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(18,26,48,.55);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 20px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04);
+    overflow: hidden;
+    animation: sjCardRise .5s ease;
+  }
+  @keyframes sjCardRise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lock-screen .lock-card-topbar {
+    height: 6px;
+    background: linear-gradient(90deg, var(--sj-red) 0%, var(--sj-blue) 55%, var(--sj-green) 100%);
+  }
+  .lock-screen .lock-screen-box {
+    padding: 36px 38px 30px;
+    text-align: center;
+  }
+  .lock-screen .lock-icon-wrap {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 18px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.06));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,.3);
+  }
+  .lock-screen .lock-icon-wrap svg {
+    width: 28px;
+    height: 28px;
+  }
+  .lock-screen-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+  }
+  .lock-screen-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 12px;
+  }
+  .lock-screen-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,.65);
+    line-height: 1.65;
+    margin: 0 0 22px;
+  }
+  .lock-password-input,
+  .lock-screen .pw-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 14px;
+    background: #fff;
+    border: 1.8px solid rgba(255,255,255,.5);
+    border-radius: 12px;
+    text-align: center;
+    letter-spacing: 1px;
+    transition: border-color .15s, box-shadow .15s;
+    margin-bottom: 14px;
+  }
+  .lock-password-input:focus,
+  .lock-screen .pw-input:focus {
+    outline: none;
+    border-color: var(--sj-blue-light, #3b7cf5);
+    box-shadow: 0 0 0 4px rgba(59,124,245,.25);
+  }
+  .lock-error {
+    color: #ff8a80;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .lock-error.hidden { display: none; }
+  .lock-unlock-btn,
+  .lock-screen .unlock-btn {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--sj-blue, #1a56db) 0%, #1440b0 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(26,86,219,.35);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .lock-unlock-btn:hover,
+  .lock-screen .unlock-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(26,86,219,.42);
+  }
+  .lock-unlock-btn:disabled,
+  .lock-screen .unlock-btn:disabled {
+    opacity: .7;
+    cursor: default;
+    transform: none;
+  }
+  .lock-screen-hint,
+  .lock-screen .warn-text {
+    margin-top: 20px;
+    font-size: 11.5px;
+    color: rgba(255,255,255,.45);
+    line-height: 1.6;
+    text-align: left;
+  }
+
+  @media (max-width: 640px) {
+    .lock-screen .lock-wrap { padding: 24px 16px; }
+    .lock-screen .lock-screen-box { padding: 30px 24px 26px; }
+  }
+
+  /* Design Ref: tooltip-toggle. 브라우저 기본 title 툴팁은 JS/CSS로 켜고 끌
+     방법이 없어서, data-tooltip 속성 + CSS ::after/::before만으로 직접 그린다
+     (툴팁 표시 On/Off 설정이 있으려면 이 방식이 사실상 유일한 선택지).
+     - 기본값은 항상 켜짐(요소 자체 스타일) - body.tooltips-off일 때만
+       더 구체적인 선택자(아래)가 이겨서 표시를 막는다.
+     - .card-quick-done-btn은 이미 position:absolute로 카드 우상단에 고정돼
+       있어, 여기서 position:relative를 강제하면 그 위치가 깨진다(제외 처리). */
+  [data-tooltip]:not(.card-quick-done-btn) {
+    position: relative;
+  }
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #1a1d2b;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    padding: 6px 10px;
+    border-radius: 8px;
+    white-space: pre-line;
+    width: max-content;
+    max-width: 260px;
+    text-align: left;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 80;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  [data-tooltip]::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    border: 5px solid transparent;
+    border-top-color: #1a1d2b;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 80;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  [data-tooltip]:hover::after, [data-tooltip]:hover::before,
+  [data-tooltip]:focus-visible::after, [data-tooltip]:focus-visible::before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  /* "환경설정 → 툴팁 표시"를 끄면 body에 이 클래스가 붙는다(15-events-board.js).
+     body.tooltips-off [data-tooltip]:hover::after는 클래스 하나만큼 더
+     구체적이라 소스 순서와 무관하게 항상 위 규칙을 이긴다. */
+  body.tooltips-off [data-tooltip]:hover::after,
+  body.tooltips-off [data-tooltip]:hover::before,
+  body.tooltips-off [data-tooltip]:focus-visible::after,
+  body.tooltips-off [data-tooltip]:focus-visible::before {
+    opacity: 0;
+  }

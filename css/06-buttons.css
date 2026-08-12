@@ -1,0 +1,74 @@
+/* ==========================================================
+ * 06-buttons.css
+ * 공통 버튼 스타일 (primary/secondary/req/claim/file-sync)
+ * ========================================================== */
+
+  .btn-primary {
+    background: linear-gradient(180deg, #3d4fe0, var(--primary));
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 2px 6px -1px rgba(51,70,211,0.35);
+  }
+  .btn-primary:hover { background: linear-gradient(180deg, #3646d6, var(--primary-dark)); box-shadow: 0 4px 10px -2px rgba(51,70,211,0.42); }
+
+  .btn-req {
+    background: var(--req);
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-req:hover { background: #6a2fd0; }
+
+  .btn-claim {
+    background: var(--claim);
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-claim:hover { background: #0c689a; }
+
+  .btn-secondary {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .btn-secondary:hover { background: #f6f7fb; border-color: var(--border-strong); }
+
+  /* 이전에는 선명한 녹색 채움 버튼이었으나, 주변 버튼들과 톤이 맞지 않고
+     너무 눈에 띈다는 피드백에 따라 은은한 아웃라인 스타일로 톤다운. 다른
+     업무 유형 색(--done)을 옅게만 사용해 "완료 요약" 느낌은 유지한다. */
+  .btn-report {
+    background: var(--panel);
+    color: var(--done);
+    border: 1px solid var(--border-strong);
+    font-weight: 600;
+  }
+  .btn-report:hover { background: var(--done-bg); border-color: var(--done); }
+
+  /* 작은 보조 액션 버튼(툴바 아이콘 버튼 등) 공통 크기.
+     예전엔 버튼마다 style="padding:6px 10px; font-size:12px;" 를 반복해서 인라인으로
+     박아 넣었는데, 디자인 시스템 관점에서 일관성이 깨지고 유지보수도 어려워
+     클래스 하나로 통일함. */
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* disabled 상태가 시각적으로 활성 버튼과 구분이 안 되면 "눌러도 반응이
+     없다"는 오해를 산다(PPT 보고서 모달의 파일선택/AI구조화/다운로드
+     버튼이 실제로는 정상적인 조건부 비활성화였는데 활성 버튼과 똑같이
+     보여서 "버튼이 안 된다"로 오인됐던 사례). 모든 버튼 변형에 공통으로
+     적용되도록 여기서 한 번에 처리한다. */
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-req:disabled,
+  .btn-claim:disabled,
+  .btn-report:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  /* hover 상태와 특이도가 같고 소스 순서상 나중에 오므로, 마우스를 올려도
+     의도치 않게 활성 버튼처럼 색이 바뀌지 않고 아래 원래 배경을 유지한다. */
+  .btn-primary:disabled { background: linear-gradient(180deg, #3d4fe0, var(--primary)); }
+  .btn-secondary:disabled { background: var(--panel); border-color: var(--border); }
